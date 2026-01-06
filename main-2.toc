@@ -1,0 +1,78 @@
+\xpg@aux {}{thai}
+\contentsline {section}{\numberline {1}ภาพรวมของระบบ}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}วัตถุประสงค์ของเอกสาร}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}องค์ประกอบหลักของระบบ}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}หลักการทำงานของระบบ}{5}{subsection.1.3}%
+\contentsline {section}{\numberline {2}คุณสมบัติทางเทคนิคของอุปกรณ์}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}คอมพิวเตอร์หน่วยควบคุมกลาง}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}เครื่องชั่งน้ำหนักและหัวแสดงผล (Indicator)}{6}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}รูปแบบข้อมูลที่ส่งจาก Weight Indicator}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}กล้องถ่ายภาพ (USB Webcam)}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}บอร์ด ESP32 สำหรับควบคุม Relay}{7}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}ไฟจราจรและไม้กั้นรถ}{7}{subsection.2.6}%
+\contentsline {section}{\numberline {3}แผนผังการติดตั้งและการเดินสายไฟฟ้า}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}ภาพรวมการติดตั้งบริเวณลานชั่ง}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}การเดินสายไฟฟ้าและสัญญาณ}{8}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}ระบบไฟฟ้ากำลัง 220V AC}{8}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}การเดินสาย RS232}{8}{subsubsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.3}การต่อ Relay Module กับอุปกรณ์ภายนอก}{9}{subsection.3.3}%
+\contentsline {section}{\numberline {4}ขั้นตอนการติดตั้งระบบ}{10}{section.4}%
+\contentsline {subsection}{\numberline {4.1}เตรียมความพร้อมก่อนติดตั้ง}{10}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}เครื่องมือและอุปกรณ์ที่จำเป็น}{10}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}รายการตรวจสอบความพร้อม (Checklist)}{10}{subsubsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.2}ขั้นตอนที่ 1: ติดตั้งฮาร์ดแวร์}{10}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}การติดตั้งเสากล้องและกล้อง}{10}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}การติดตั้งไฟจราจร}{11}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}การติดตั้งไม้กั้นรถ}{11}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}ขั้นตอนที่ 2: เชื่อมต่อเครื่องชั่งกับระบบ}{11}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}การต่อสาย RS232}{11}{subsubsection.4.3.1}%
+\contentsline {subsubsection}{\numberline {4.3.2}การตั้งค่า Communication Parameters}{12}{subsubsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.4}ขั้นตอนที่ 3: ติดตั้งและตั้งค่า ESP32}{12}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}การเขียนโปรแกรมลง ESP32}{12}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}ตัวอย่างโค้ด ESP32 (ตัวย่อ)}{12}{subsubsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.5}ขั้นตอนที่ 4: ติดตั้งซอฟต์แวร์บนคอมพิวเตอร์}{13}{subsection.4.5}%
+\contentsline {subsubsection}{\numberline {4.5.1}การติดตั้งระบบปฏิบัติการ}{13}{subsubsection.4.5.1}%
+\contentsline {subsubsection}{\numberline {4.5.2}การติดตั้งโปรแกรมระบบลานชั่ง}{13}{subsubsection.4.5.2}%
+\contentsline {subsubsection}{\numberline {4.5.3}การติดตั้งไดรเวอร์อุปกรณ์}{14}{subsubsection.4.5.3}%
+\contentsline {section}{\numberline {5}การตั้งค่าและทดสอบระบบ}{14}{section.5}%
+\contentsline {subsection}{\numberline {5.1}การตั้งค่าโปรแกรมระบบลานชั่ง}{14}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}การตั้งค่าการเชื่อมต่อเครื่องชั่ง}{14}{subsubsection.5.1.1}%
+\contentsline {subsubsection}{\numberline {5.1.2}การตั้งค่ากล้องและ OCR}{15}{subsubsection.5.1.2}%
+\contentsline {subsubsection}{\numberline {5.1.3}การตั้งค่า ESP32 และ Relay}{15}{subsubsection.5.1.3}%
+\contentsline {subsubsection}{\numberline {5.1.4}การตั้งค่าฐานข้อมูล}{15}{subsubsection.5.1.4}%
+\contentsline {subsection}{\numberline {5.2}การทดสอบระบบ}{16}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}รายการทดสอบก่อนใช้งานจริง}{16}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}การทดสอบแบบ End-to-End}{16}{subsubsection.5.2.2}%
+\contentsline {section}{\numberline {6}การแก้ไขปัญหาเบื้องต้น}{16}{section.6}%
+\contentsline {subsection}{\numberline {6.1}ปัญหาการเชื่อมต่อเครื่องชั่ง}{16}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}ไม่สามารถอ่านข้อมูลน้ำหนักได้}{16}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\numberline {6.1.2}ข้อมูลน้ำหนักไม่ถูกต้อง}{17}{subsubsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.2}ปัญหากล้องและ OCR}{17}{subsection.6.2}%
+\contentsline {subsubsection}{\numberline {6.2.1}กล้องไม่ทำงาน}{17}{subsubsection.6.2.1}%
+\contentsline {subsubsection}{\numberline {6.2.2}OCR อ่านป้ายทะเบียนไม่ถูกต้อง}{18}{subsubsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.3}ปัญหา ESP32 และ Relay}{18}{subsection.6.3}%
+\contentsline {subsubsection}{\numberline {6.3.1}ไม่สามารถเชื่อมต่อ ESP32 ได้}{18}{subsubsection.6.3.1}%
+\contentsline {subsubsection}{\numberline {6.3.2}Relay ไม่ทำงาน}{19}{subsubsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.4}ปัญหาอื่นๆ}{19}{subsection.6.4}%
+\contentsline {subsubsection}{\numberline {6.4.1}โปรแกรมค้างหรือทำงานช้า}{19}{subsubsection.6.4.1}%
+\contentsline {subsubsection}{\numberline {6.4.2}ข้อมูลไม่ถูกบันทึกลงฐานข้อมูล}{19}{subsubsection.6.4.2}%
+\contentsline {section}{\numberline {7}การบำรุงรักษา}{20}{section.7}%
+\contentsline {subsection}{\numberline {7.1}การบำรุงรักษาประจำวัน}{20}{subsection.7.1}%
+\contentsline {subsubsection}{\numberline {7.1.1}รายการตรวจสอบประจำวัน}{20}{subsubsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.2}การบำรุงรักษาประจำสัปดาห์}{20}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}รายการตรวจสอบประจำสัปดาห์}{20}{subsubsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.3}การบำรุงรักษาประจำเดือน}{20}{subsection.7.3}%
+\contentsline {subsubsection}{\numberline {7.3.1}รายการตรวจสอบประจำเดือน}{20}{subsubsection.7.3.1}%
+\contentsline {subsection}{\numberline {7.4}การสำรองข้อมูล}{21}{subsection.7.4}%
+\contentsline {subsubsection}{\numberline {7.4.1}การตั้งค่าการสำรองข้อมูลอัตโนมัติ}{21}{subsubsection.7.4.1}%
+\contentsline {subsubsection}{\numberline {7.4.2}การสำรองข้อมูลด้วยตนเอง}{21}{subsubsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.5}การอัปเดตระบบ}{21}{subsection.7.5}%
+\contentsline {subsubsection}{\numberline {7.5.1}การอัปเดตโปรแกรม}{21}{subsubsection.7.5.1}%
+\contentsline {subsubsection}{\numberline {7.5.2}การอัปเดต ESP32 Firmware}{22}{subsubsection.7.5.2}%
+\contentsline {section}{\numberline {A}ตารางอ้างอิง}{22}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}ตารางการแปลงหน่วย}{22}{subsection.A.1}%
+\contentsline {subsection}{\numberline {A.2}ตารางสัญลักษณ์และคำย่อ}{22}{subsection.A.2}%
+\contentsline {section}{\numberline {B}รายการติดต่อและสนับสนุน}{23}{appendix.B}%
+\contentsline {subsection}{\numberline {B.1}ข้อมูลติดต่อฝ่ายเทคนิค}{23}{subsection.B.1}%
+\contentsline {section}{\numberline {C}เอกสารอ้างอิง}{23}{appendix.C}%
+\contentsline {section}{\numberline {D}บันทึกการแก้ไขเอกสาร}{23}{appendix.D}%

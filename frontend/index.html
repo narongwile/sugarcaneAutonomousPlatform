@@ -1,0 +1,1895 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบลานชั่งอ้อย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: auto 1fr auto;
+            height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .weight-display {
+            background: #16213e;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .weight-value {
+            font-size: 120px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .weight-status {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #ffa500;
+        }
+
+        .camera-feed {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .camera-feed video {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        .plate-detected {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 32px;
+            color: #00ff88;
+        }
+
+        .farmer-info {
+            grid-row: 2;
+            background: #16213e;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .info-row {
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .label {
+            color: #888;
+        }
+
+        .value {
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .control-panel {
+            grid-column: 1 / -1;
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 20px 50px;
+            font-size: 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-weigh-in {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-weigh-in:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-weigh-out {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-weigh-out:hover {
+            transform: scale(1.05);
+        }
+
+        .traffic-light {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #333;
+        }
+
+        .traffic-light.red {
+            background: #ff0000;
+            box-shadow: 0 0 30px #ff0000;
+        }
+
+        .traffic-light.green {
+            background: #00ff00;
+            box-shadow: 0 0 30px #00ff00;
+        }
+
+        .status-indicator {
+            padding: 10px 20px;
+            border-radius: 5px;
+            background: #ffa500;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .status-indicator.connected {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .status-indicator.disconnected {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .status-indicator.connecting {
+            background: #ffa500;
+            color: #000;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-test {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-test:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-test.printing {
+            background: #888;
+            pointer-events: none;
+        }
+
+        /* Receipt Modal Styles */
+        .receipt-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .receipt-modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .receipt-modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ff88;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .receipt-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        .receipt-modal-header h2 {
+            color: #00ff88;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .receipt-close-btn {
+            background: #ff4757;
+            border: none;
+            color: white;
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .receipt-close-btn:hover {
+            background: #ff6b7a;
+            transform: scale(1.1);
+        }
+
+        .receipt-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-summary-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .receipt-summary-item label {
+            color: #888;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .receipt-summary-item span {
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .receipt-summary-item.highlight {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
+            grid-column: span 2;
+        }
+
+        .receipt-summary-item.highlight span {
+            color: #000;
+            font-size: 28px;
+        }
+
+        .receipt-image-container {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .receipt-image-container img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 5px;
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .receipt-actions .btn {
+            flex: 1;
+            max-width: 200px;
+        }
+
+        /* Demo Mode & Plate Input Styles */
+        .demo-panel {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6b6b 100%);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .demo-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+
+        .demo-btn {
+            padding: 8px 15px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .demo-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .demo-btn.weight {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .demo-btn.plate {
+            background: #2196F3;
+            color: white;
+        }
+
+        .plate-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .plate-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #00ff88;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .plate-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-small {
+            padding: 12px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-lookup {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-lookup:hover {
+            transform: scale(1.02);
+        }
+
+        .new-farmer-form {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .new-farmer-form.show {
+            display: block;
+        }
+
+        .new-farmer-form h3 {
+            margin: 0 0 15px 0;
+            color: #ffa500;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #888;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 5px;
+            background: #1a1a2e;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-register:hover {
+            transform: scale(1.02);
+        }
+
+        .farmer-found {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .farmer-found h3 {
+            margin: 0 0 10px 0;
+            color: #00ff88;
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 1000;
+        }
+
+        .connection-status.connected {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .connection-status.disconnected {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .connection-status.connecting {
+            background: #ffa500;
+            color: #000;
+        }
+
+        /* Pending Queue Panel */
+        .pending-queue {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            grid-row: 2;
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .pending-queue h2 {
+            color: #ffa500;
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pending-queue .count-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .pending-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pending-item:hover {
+            background: rgba(255, 167, 38, 0.2);
+            border-color: #ffa726;
+            transform: translateX(5px);
+        }
+
+        .pending-item .plate {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .pending-item .farmer {
+            font-size: 13px;
+            color: #aaa;
+            margin: 5px 0;
+        }
+
+        .pending-item .info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .pending-item .weight {
+            color: #ffa500;
+            font-weight: bold;
+        }
+
+        .pending-item .select-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .pending-item .select-btn:hover {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+        }
+
+        .pending-empty {
+            text-align: center;
+            color: #666;
+            padding: 30px;
+        }
+
+        .pending-empty span {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="connection-status connecting" id="connectionStatus">
+        <span id="connectionText">กำลังเชื่อมต่อ...</span>
+    </div>
+
+    <div class="dashboard">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="margin: 0;">ระบบลานชั่งอ้อยอัตโนมัติ</h1>
+                <div id="datetime" style="font-size: 14px; opacity: 0.8;"></div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="/dashboard"
+                    style="padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s;">
+                    📊 Dashboard
+                </a>
+                <a href="/dashboard#/reports"
+                    style="padding: 10px 20px; background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s;">
+                    📋 รายงาน
+                </a>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="weight-display">
+            <div class="weight-status" id="weightStatus">รอรถเข้าชั่ง...</div>
+            <div class="weight-value" id="weightValue">0.00</div>
+            <div style="font-size: 24px; color: #888;">กิโลกรัม (kg)</div>
+            <div id="scaleStatus"
+                style="margin-top: 10px; padding: 8px 16px; border-radius: 20px; font-size: 14px; display: inline-block; background: #ff4444; color: white;">
+                ⚠️ เครื่องชั่ง: ไม่ได้เชื่อมต่อ</div>
+        </div>
+
+        <!-- Camera DISABLED
+        <div class="camera-feed">
+            <h2>กล้องจับภาพป้ายทะเบียน</h2>
+            <video id="cameraStream" autoplay></video>
+            <div class="plate-detected" id="plateDisplay" style="display: none;">
+                <span id="plateNumber"></span>
+            </div>
+        </div>
+        -->
+
+        <div class="farmer-info">
+            <h2>ข้อมูลชาวไร่</h2>
+
+            <!-- Demo Panel -->
+            <div class="demo-panel">
+                <h3>🎮 โหมดจำลอง (ไม่ต้องเชื่อมต่อเครื่องชั่ง)</h3>
+                <button class="demo-btn weight" onclick="simulateWeight()">⚖️ จำลองน้ำหนัก</button>
+                <button class="demo-btn plate" onclick="simulatePlate()">📷 จำลองป้ายทะเบียน</button>
+            </div>
+
+            <!-- License Plate Input -->
+            <div class="plate-input-group">
+                <input type="text" id="plateInput" class="plate-input" placeholder="กรอกเลขทะเบียน เช่น กข-1234">
+                <!-- OCR ปิดใช้งาน <button class="btn-small btn-lookup" id="scanOcrBtn">📷 สแกน OCR</button> -->
+                <button class="btn-small btn-lookup" id="lookupPlateBtn">🔍 ค้นหา</button>
+            </div>
+
+            <!-- Auto-Detected Plate (Real-time from WebSocket) -->
+            <div id="autoDetectedPlate"
+                style="display: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px; border-radius: 10px; margin: 10px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="color: #ffd700; font-size: 12px;">🤖 ตรวจพบอัตโนมัติ:</div>
+                        <div id="autoPlateNumber" style="font-size: 24px; font-weight: bold; color: white;">-</div>
+                        <div id="autoPlateConfidence" style="font-size: 11px; color: #ccc;">ความแม่นยำ: -</div>
+                    </div>
+                    <button id="confirmAutoPlateBtn"
+                        style="background: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer;">
+                        ✅ ยืนยัน
+                    </button>
+                </div>
+            </div>
+
+            <!-- Farmer Found Display -->
+            <div class="farmer-found" id="farmerFoundSection" style="display: none;">
+                <h3>✅ พบข้อมูลชาวไร่</h3>
+                <div class="info-row">
+                    <span class="label">ทะเบียนรถ:</span>
+                    <span class="value" id="farmerPlate">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">ชื่อชาวไร่:</span>
+                    <span class="value" id="farmerName">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">เบอร์โทร:</span>
+                    <span class="value" id="farmerPhone">-</span>
+                </div>
+            </div>
+
+            <!-- New Farmer Registration Form -->
+            <div class="new-farmer-form" id="newFarmerForm">
+                <h3>🆕 ลงทะเบียนชาวไร่ใหม่</h3>
+                <div class="form-group">
+                    <label>ชื่อ-นามสกุล *</label>
+                    <input type="text" id="newFarmerName" placeholder="กรอกชื่อชาวไร่">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์</label>
+                    <input type="tel" id="newFarmerPhone" placeholder="08X-XXX-XXXX">
+                </div>
+                <button class="btn-register" id="registerFarmerBtn">📝 ลงทะเบียน</button>
+            </div>
+
+            <!-- Weight Display -->
+            <div style="margin-top: 15px; border-top: 2px solid #667eea; padding-top: 15px;">
+                <div class="info-row">
+                    <span class="label">น้ำหนักรอบที่ 1:</span>
+                    <span class="value" id="firstWeight">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">น้ำหนักรอบที่ 2:</span>
+                    <span class="value" id="secondWeight">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">น้ำหนักสุทธิ:</span>
+                    <span class="value" id="netWeight" style="color: #00ff88; font-size: 24px;">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="traffic-light red" id="trafficLight"></div>
+            <button class="btn btn-weigh-in" id="weighInBtn" disabled>
+                ⬇️ ชั่งเข้า
+            </button>
+            <button class="btn btn-weigh-out" id="weighOutBtn" disabled>
+                ⬆️ ชั่งออก
+            </button>
+            <button class="btn btn-test" id="testPrintBtn">
+                🖨️ ทดสอบพิมพ์ใบเสร็จ
+            </button>
+            <div class="status-indicator" id="systemStatus">
+                ระบบพร้อมใช้งาน
+            </div>
+        </div>
+
+        <!-- Pending Queue Panel -->
+        <div class="pending-queue">
+            <h2>
+                📋 รอชั่งออก
+                <span class="count-badge" id="pendingCount">0</span>
+            </h2>
+            <div id="pendingList">
+                <div class="pending-empty">
+                    <span>🚛</span>
+                    ยังไม่มีรถรอชั่งออก
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        // Main WebSocket (port 8000) - for weigh-in/out, farmer info
+        const WS_URL = (window.location.protocol === 'https:' ? 'wss://' : 'ws://') +
+            window.location.host + '/ws';
+
+        // Weight WebSocket (port 8001) - for real-time weight only
+        const WEIGHT_WS_URL = (window.location.protocol === 'https:' ? 'wss://' : 'ws://') +
+            window.location.hostname + ':8001/ws';
+
+        const RECONNECT_DELAY = 1000; // Start with 1 second
+        const MAX_RECONNECT_DELAY = 30000; // Max 30 seconds
+        const HEARTBEAT_INTERVAL = 30000; // 30 seconds
+
+        // WebSocket management
+        let ws = null;           // Main WebSocket
+        let weightWs = null;     // Weight WebSocket
+        let reconnectTimeout = null;
+        let weightReconnectTimeout = null;
+        let reconnectAttempts = 0;
+        let heartbeatTimer = null;
+        let currentReconnectDelay = RECONNECT_DELAY;
+
+        // Connection status elements
+        const connectionStatus = document.getElementById('connectionStatus');
+        const connectionText = document.getElementById('connectionText');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Utility functions
+        function updateConnectionStatus(status, text) {
+            connectionStatus.className = 'connection-status ' + status;
+            connectionText.textContent = text;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        // WebSocket connection management
+        function connect() {
+            try {
+                updateConnectionStatus('connecting', 'กำลังเชื่อมต่อ...');
+
+                ws = new WebSocket(WS_URL);
+
+                ws.onopen = function () {
+                    console.log('WebSocket connected');
+                    updateConnectionStatus('connected', 'เชื่อมต่อสำเร็จ');
+                    reconnectAttempts = 0;
+                    currentReconnectDelay = RECONNECT_DELAY;
+                    hideError();
+
+                    // Start heartbeat
+                    startHeartbeat();
+                };
+
+                ws.onmessage = function (event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleMessage(data);
+                    } catch (e) {
+                        console.error('Error parsing message:', e);
+                        showError('ข้อผิดพลาดในการประมวลผลข้อมูล');
+                    }
+                };
+
+                ws.onerror = function (error) {
+                    console.error('WebSocket error:', error);
+                    showError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+                };
+
+                ws.onclose = function (event) {
+                    console.log('WebSocket closed:', event.code, event.reason);
+                    updateConnectionStatus('disconnected', 'การเชื่อมต่อขาดหาย');
+                    stopHeartbeat();
+
+                    // Attempt to reconnect
+                    if (event.code !== 1000) { // Not a normal closure
+                        scheduleReconnect();
+                    }
+                };
+
+            } catch (e) {
+                console.error('Error creating WebSocket:', e);
+                showError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
+                scheduleReconnect();
+            }
+        }
+
+        function scheduleReconnect() {
+            if (reconnectTimeout) {
+                clearTimeout(reconnectTimeout);
+            }
+
+            reconnectAttempts++;
+            const delay = Math.min(currentReconnectDelay * Math.pow(2, reconnectAttempts - 1), MAX_RECONNECT_DELAY);
+
+            updateConnectionStatus('connecting', `กำลังลองเชื่อมต่ออีกครั้ง... (ครั้งที่ ${reconnectAttempts})`);
+
+            reconnectTimeout = setTimeout(() => {
+                connect();
+            }, delay);
+        }
+
+        // ==========================================
+        // Weight WebSocket (port 8001) - Real-time weight only
+        // ==========================================
+        function connectWeightWs() {
+            try {
+                console.log('Connecting to Weight Server:', WEIGHT_WS_URL);
+                weightWs = new WebSocket(WEIGHT_WS_URL);
+
+                weightWs.onopen = function () {
+                    console.log('✅ Weight WebSocket connected');
+                };
+
+                weightWs.onmessage = function (event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        // Handle weight-related messages
+                        if (data.type === 'weight_update') {
+                            updateWeight(data);
+                        } else if (data.type === 'scale_status') {
+                            updateScaleStatus(data);
+                        }
+                    } catch (e) {
+                        console.error('Weight WS parse error:', e);
+                    }
+                };
+
+                weightWs.onerror = function (error) {
+                    console.error('Weight WebSocket error:', error);
+                };
+
+                weightWs.onclose = function (event) {
+                    console.log('Weight WebSocket closed');
+                    // Auto-reconnect after 2 seconds
+                    if (weightReconnectTimeout) clearTimeout(weightReconnectTimeout);
+                    weightReconnectTimeout = setTimeout(connectWeightWs, 2000);
+                };
+
+            } catch (e) {
+                console.error('Error creating Weight WebSocket:', e);
+                // Retry after 2 seconds
+                if (weightReconnectTimeout) clearTimeout(weightReconnectTimeout);
+                weightReconnectTimeout = setTimeout(connectWeightWs, 2000);
+            }
+        }
+
+        function startHeartbeat() {
+            stopHeartbeat();
+            heartbeatTimer = setInterval(() => {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({
+                        type: 'ping',
+                        timestamp: new Date().toISOString()
+                    }));
+                }
+            }, HEARTBEAT_INTERVAL);
+        }
+
+        function stopHeartbeat() {
+            if (heartbeatTimer) {
+                clearInterval(heartbeatTimer);
+                heartbeatTimer = null;
+            }
+        }
+
+        function sendMessage(message) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                try {
+                    ws.send(JSON.stringify(message));
+                    return true;
+                } catch (e) {
+                    console.error('Error sending message:', e);
+                    showError('ไม่สามารถส่งข้อมูลได้');
+                    return false;
+                }
+            } else {
+                showError('การเชื่อมต่อขาดหาย กรุณารอสักครู่');
+                return false;
+            }
+        }
+
+        // Message handling
+        function handleMessage(data) {
+            switch (data.type) {
+                case 'weight_update':
+                    updateWeight(data);
+                    break;
+                case 'plate_detected':
+                    displayPlate(data);
+                    break;
+                case 'farmer_info':
+                    displayFarmerInfo(data);
+                    break;
+                case 'state_change':
+                    updateSystemState(data);
+                    break;
+                case 'system_status':
+                    updateSystemStatus(data);
+                    break;
+                case 'weigh_in_success':
+                    handleWeighInSuccess(data);
+                    break;
+                case 'weigh_out_success':
+                    handleWeighOutSuccess(data);
+                    break;
+                case 'pending_queue_update':
+                    // Real-time pending queue update from server
+                    handlePendingQueueUpdate(data);
+                    break;
+                case 'error':
+                    showError(data.error || 'เกิดข้อผิดพลาดในระบบ');
+                    break;
+                case 'pong':
+                    // Heartbeat response
+                    break;
+                case 'scale_status':
+                    updateScaleStatus(data);
+                    break;
+                default:
+                    console.warn('Unknown message type:', data.type);
+            }
+        }
+
+        // Handle real-time pending queue update from WebSocket
+        function handlePendingQueueUpdate(data) {
+            if (data.records !== undefined) {
+                renderPendingQueue(data.records);
+                document.getElementById('pendingCount').textContent = data.count || 0;
+                console.log('📋 Pending queue updated:', data.count, 'records');
+            }
+        }
+
+        // Handle weigh-in success response from server
+        let currentTicketNo = null;
+        let weighInCompleted = false;  // Track if weigh-in is done
+
+        function handleWeighInSuccess(data) {
+            currentTicketNo = data.ticket_no;
+            weighInCompleted = true;  // Lock first weight, show realtime in second weight
+            document.getElementById('firstWeight').textContent =
+                (data.first_weight || 0).toFixed(2) + ' kg';
+            document.getElementById('weighInBtn').disabled = true;
+            document.getElementById('weighOutBtn').disabled = false;
+
+            // Update system status
+            const statusIndicator = document.getElementById('systemStatus');
+            statusIndicator.textContent = `ชั่งเข้าสำเร็จ - เลขที่ ${data.ticket_no}`;
+            statusIndicator.classList.add('connected');
+
+            // Reload pending queue
+            loadPendingQueue();
+
+            console.log('✅ Weigh-in success:', data);
+        }
+
+        function handleWeighOutSuccess(data) {
+            document.getElementById('secondWeight').textContent =
+                (data.second_weight || 0).toFixed(2) + ' kg';
+            document.getElementById('netWeight').textContent =
+                (data.net_weight || 0).toFixed(2) + ' kg';
+            document.getElementById('weighOutBtn').disabled = true;
+
+            // Update system status
+            const statusIndicator = document.getElementById('systemStatus');
+            statusIndicator.textContent = `เสร็จสิ้น - น้ำหนักสุทธิ ${(data.net_weight || 0).toFixed(2)} kg`;
+            statusIndicator.classList.add('connected');
+
+            // Reload pending queue (remove completed truck)
+            loadPendingQueue();
+
+            // Show receipt modal with summary
+            showReceiptModal(data);
+
+            console.log('✅ Weigh-out success:', data);
+        }
+
+        // Show Receipt Modal with summary and image
+        function showReceiptModal(data) {
+            // Create modal if it doesn't exist
+            let modal = document.getElementById('receiptModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'receiptModal';
+                modal.className = 'receipt-modal';
+                modal.innerHTML = `
+                    <div class="receipt-modal-content">
+                        <div class="receipt-modal-header">
+                            <h2>🧾 สรุปรายการชั่ง</h2>
+                            <button class="receipt-close-btn" onclick="closeReceiptModal()">&times;</button>
+                        </div>
+                        <div class="receipt-summary">
+                            <div class="receipt-summary-item">
+                                <label>เลขที่ใบชั่ง</label>
+                                <span id="modalTicketNo">-</span>
+                            </div>
+                            <div class="receipt-summary-item">
+                                <label>ทะเบียนรถ</label>
+                                <span id="modalPlate">-</span>
+                            </div>
+                            <div class="receipt-summary-item">
+                                <label>ชื่อชาวไร่</label>
+                                <span id="modalFarmer">-</span>
+                            </div>
+                            <div class="receipt-summary-item">
+                                <label>เวลา</label>
+                                <span id="modalTime">-</span>
+                            </div>
+                            <div class="receipt-summary-item">
+                                <label>น้ำหนักชั่งเข้า</label>
+                                <span id="modalFirstWeight">-</span>
+                            </div>
+                            <div class="receipt-summary-item">
+                                <label>น้ำหนักชั่งออก</label>
+                                <span id="modalSecondWeight">-</span>
+                            </div>
+                            <div class="receipt-summary-item highlight">
+                                <label>น้ำหนักสุทธิ</label>
+                                <span id="modalNetWeight">-</span>
+                            </div>
+                        </div>
+                        <div class="receipt-image-container">
+                            <img id="modalReceiptImage" src="" alt="ใบเสร็จ" onerror="this.parentElement.innerHTML='<p style=\\'color:#888;\\'>ภาพใบเสร็จกำลังโหลด...</p>'">
+                        </div>
+                        <div class="receipt-actions">
+                            <button class="btn btn-weigh-in" onclick="closeReceiptModal()">✓ ปิด</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+
+            // Populate modal data
+            document.getElementById('modalTicketNo').textContent = data.ticket_no || '-';
+            document.getElementById('modalPlate').textContent = data.plate || '-';
+            document.getElementById('modalFarmer').textContent = data.farmer_name || 'เกษตรกรทั่วไป';
+            document.getElementById('modalTime').textContent = new Date().toLocaleString('th-TH');
+            document.getElementById('modalFirstWeight').textContent = (data.first_weight || 0).toLocaleString() + ' kg';
+            document.getElementById('modalSecondWeight').textContent = (data.second_weight || 0).toLocaleString() + ' kg';
+            document.getElementById('modalNetWeight').textContent = (data.net_weight || 0).toLocaleString() + ' kg';
+
+            // Load receipt image
+            if (data.receipt_path) {
+                document.getElementById('modalReceiptImage').src = data.receipt_path;
+            }
+
+            // Show modal
+            modal.classList.add('show');
+
+            // Auto close after 10 seconds
+            setTimeout(() => {
+                closeReceiptModal();
+                resetForNextTruck();
+            }, 10000);
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receiptModal');
+            if (modal) {
+                modal.classList.remove('show');
+            }
+        }
+
+        function resetForNextTruck() {
+            currentTicketNo = null;
+            currentFarmer = null;
+            currentPlate = '';
+            weighInCompleted = false;  // Reset flag for next truck
+
+            // Reset display
+            document.getElementById('plateInput').value = '';
+            document.getElementById('firstWeight').textContent = '-';
+            document.getElementById('secondWeight').textContent = '-';
+            document.getElementById('netWeight').textContent = '-';
+            document.getElementById('farmerFoundSection').style.display = 'none';
+            document.getElementById('newFarmerForm').classList.remove('show');
+            document.getElementById('autoDetectedPlate').style.display = 'none';
+            document.getElementById('weighInBtn').disabled = true;
+            document.getElementById('weighOutBtn').disabled = true;
+
+            const statusIndicator = document.getElementById('systemStatus');
+            statusIndicator.textContent = 'ระบบพร้อมใช้งาน';
+            statusIndicator.classList.remove('connected');
+
+            console.log('🔄 Reset for next truck');
+        }
+
+        // UI update functions
+        function updateWeight(data) {
+            if (data.weight !== undefined) {
+                // Main weight display always shows real-time weight
+                document.getElementById('weightValue').textContent =
+                    data.weight.toFixed(2);
+
+                // After weigh-in completed, also show real-time weight in secondWeight
+                if (weighInCompleted) {
+                    document.getElementById('secondWeight').textContent =
+                        data.weight.toFixed(2) + ' kg (รอกดชั่งออก)';
+                }
+            }
+            if (data.stable !== undefined) {
+                document.getElementById('weightStatus').textContent =
+                    data.stable ? 'น้ำหนักคงที่' : 'กำลังชั่ง...';
+            }
+        }
+
+        function updateScaleStatus(data) {
+            const scaleStatus = document.getElementById('scaleStatus');
+            if (!scaleStatus) return;
+
+            if (data.connected) {
+                scaleStatus.style.background = '#00ff88';
+                scaleStatus.style.color = '#000';
+                scaleStatus.textContent = `✅ เครื่องชั่ง: เชื่อมต่อแล้ว (${data.port || 'USB'})`;
+            } else {
+                scaleStatus.style.background = '#ff4444';
+                scaleStatus.style.color = '#fff';
+                scaleStatus.textContent = `⚠️ เครื่องชั่ง: ไม่ได้เชื่อมต่อ`;
+                if (data.error) {
+                    console.warn('Scale error:', data.error);
+                }
+            }
+        }
+
+        function displayPlate(data) {
+            // Show plate in the camera section
+            if (data.plate) {
+                document.getElementById('plateNumber').textContent = data.plate;
+                document.getElementById('plateDisplay').style.display = 'block';
+            }
+
+            // Show auto-detected plate section with confirm button
+            if (data.plate_number || data.plate) {
+                const plate = data.plate_number || data.plate;
+                const confidence = data.confidence || 0;
+
+                const autoSection = document.getElementById('autoDetectedPlate');
+                document.getElementById('autoPlateNumber').textContent = plate;
+                document.getElementById('autoPlateConfidence').textContent =
+                    `ความแม่นยำ: ${(confidence * 100).toFixed(0)}%`;
+                autoSection.style.display = 'block';
+
+                console.log('🤖 Auto-detected plate:', plate, 'confidence:', confidence);
+            }
+        }
+
+        // Confirm auto-detected plate
+        function confirmAutoPlate() {
+            const plate = document.getElementById('autoPlateNumber').textContent;
+            if (plate && plate !== '-') {
+                document.getElementById('plateInput').value = plate;
+                document.getElementById('autoDetectedPlate').style.display = 'none';
+                lookupFarmerByPlate();
+                console.log('✅ Confirmed plate:', plate);
+            }
+        }
+
+        function displayFarmerInfo(data) {
+            if (data.plate) {
+                document.getElementById('farmerPlate').textContent = data.plate;
+            }
+            if (data.name) {
+                document.getElementById('farmerName').textContent = data.name;
+            }
+            if (data.phone) {
+                document.getElementById('farmerPhone').textContent = data.phone;
+            }
+
+            if (data.first_weight !== undefined) {
+                document.getElementById('firstWeight').textContent =
+                    data.first_weight.toFixed(2) + ' kg';
+            }
+
+            if (data.second_weight !== undefined) {
+                document.getElementById('secondWeight').textContent =
+                    data.second_weight.toFixed(2) + ' kg';
+            }
+
+            if (data.net_weight !== undefined) {
+                document.getElementById('netWeight').textContent =
+                    data.net_weight.toFixed(2) + ' kg';
+            }
+
+            document.getElementById('confirmBtn').disabled = false;
+        }
+
+        function updateSystemState(data) {
+            const state = data.state;
+            const trafficLight = document.getElementById('trafficLight');
+
+            // Update traffic light based on state
+            if (state === 'idle' || state === 'truck_detected' || state === 'weight_stabilizing') {
+                trafficLight.className = 'traffic-light red';
+            } else if (state === 'opening_barrier' || state === 'completed') {
+                trafficLight.className = 'traffic-light green';
+            }
+
+            // Update status indicator
+            const statusIndicator = document.getElementById('systemStatus');
+            const statusMessages = {
+                'idle': 'รอรถเข้าชั่ง',
+                'truck_detected': 'ตรวจพบรถ',
+                'weight_stabilizing': 'กำลังชั่ง',
+                'weight_captured': 'บันทึกน้ำหนัก',
+                'plate_recognizing': 'กำลังอ่านป้ายทะเบียน',
+                'farmer_confirmed': 'ยืนยันข้อมูล',
+                'printing_ticket': 'กำลังพิมพ์ใบชั่ง',
+                'opening_barrier': 'เปิดไม้กั้น',
+                'completed': 'เสร็จสิ้น'
+            };
+            statusIndicator.textContent = statusMessages[state] || 'ระบบพร้อมใช้งาน';
+        }
+
+        function updateSystemStatus(data) {
+            const statusIndicator = document.getElementById('systemStatus');
+            if (data.status) {
+                statusIndicator.textContent = data.status;
+            }
+        }
+
+        // Button handlers - Weigh In (รถเข้ามาชั่งครั้งแรก)
+        document.getElementById('weighInBtn').addEventListener('click', () => {
+            const currentWeight = parseFloat(document.getElementById('weightValue').textContent) || 0;
+            const farmerId = currentFarmer ? currentFarmer.id : null;
+            const farmerName = currentFarmer ? currentFarmer.name : document.getElementById('newFarmerName').value;
+
+            // Check if plate is already in pending queue
+            const plateInQueue = pendingRecords.find(r =>
+                r.license_plate && r.license_plate.toUpperCase() === currentPlate.toUpperCase()
+            );
+
+            if (plateInQueue) {
+                showError(`ทะเบียน ${currentPlate} ยังรอชั่งออกอยู่ (เลขที่: ${plateInQueue.ticket_no})`);
+                console.warn('⚠️ Plate already in pending queue:', currentPlate);
+                return;
+            }
+
+            if (sendMessage({
+                action: 'weigh_in',
+                plate: currentPlate,
+                weight: currentWeight,
+                farmer_id: farmerId,
+                farmer_name: farmerName
+            })) {
+                console.log('⬇️ Weigh-in request sent:', currentPlate, currentWeight + 'kg');
+            }
+        });
+
+        // Button handlers - Weigh Out (รถกลับมาชั่งหลังเทอ้อย)
+        document.getElementById('weighOutBtn').addEventListener('click', () => {
+            const currentWeight = parseFloat(document.getElementById('weightValue').textContent) || 0;
+
+            if (sendMessage({
+                action: 'weigh_out',
+                plate: currentPlate,
+                weight: currentWeight,
+                ticket_no: currentTicketNo
+            })) {
+                console.log('⬆️ Weigh-out request sent:', currentPlate, currentWeight + 'kg');
+            }
+        });
+
+        // Test Print Button Handler
+        document.getElementById('testPrintBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('testPrintBtn');
+            const originalText = btn.textContent;
+
+            btn.classList.add('printing');
+            btn.textContent = '🔄 กำลังพิมพ์...';
+
+            try {
+                const response = await fetch('/api/test-print', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    btn.textContent = '✅ พิมพ์สำเร็จ!';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.classList.remove('printing');
+                    }, 2000);
+                } else {
+                    throw new Error(result.detail || 'Print failed');
+                }
+            } catch (error) {
+                console.error('Test print error:', error);
+                btn.textContent = '❌ พิมพ์ไม่สำเร็จ';
+                showError('เกิดข้อผิดพลาดในการพิมพ์: ' + error.message);
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('printing');
+                }, 3000);
+            }
+        });
+
+        // =========================================
+        // DEMO MODE FUNCTIONS
+        // =========================================
+
+        // Store current farmer data
+        let currentFarmer = null;
+        let currentPlate = '';
+        let pendingRecords = []; // Store pending queue for duplicate checking
+
+        // Simulate weight reading
+        function simulateWeight() {
+            const randomWeight = Math.floor(Math.random() * 30000) + 5000; // 5,000 - 35,000 kg
+            document.getElementById('weightValue').textContent = randomWeight.toFixed(2);
+            document.getElementById('weightStatus').textContent = 'น้ำหนักคงที่';
+            document.getElementById('firstWeight').textContent = randomWeight.toFixed(2) + ' kg';
+
+            // Enable confirm button if we have farmer data
+            if (currentFarmer || document.getElementById('newFarmerForm').classList.contains('show')) {
+                document.getElementById('weighInBtn').disabled = false;
+                document.getElementById('weighOutBtn').disabled = false;
+            }
+
+            console.log('🎮 Simulated weight:', randomWeight, 'kg');
+        }
+
+        // Simulate plate detection from camera
+        function simulatePlate() {
+            const samplePlates = ['กข-1234', '83-9542', 'บท-5678', 'ขก-9999', '1กว-8888'];
+            const randomPlate = samplePlates[Math.floor(Math.random() * samplePlates.length)];
+            document.getElementById('plateInput').value = randomPlate;
+            console.log('🎮 Simulated plate:', randomPlate);
+
+            // Auto trigger lookup
+            lookupFarmerByPlate();
+        }
+
+        // =========================================
+        // PLATE LOOKUP & FARMER REGISTRATION
+        // =========================================
+
+        // Lookup farmer by license plate
+        async function lookupFarmerByPlate() {
+            const plate = document.getElementById('plateInput').value.trim().toUpperCase();
+
+            if (!plate) {
+                showError('กรุณากรอกเลขทะเบียนรถ');
+                return;
+            }
+
+            currentPlate = plate;
+            document.getElementById('farmerPlate').textContent = plate;
+
+            // Check if plate is already in pending queue
+            const plateInQueue = pendingRecords.find(r =>
+                r.license_plate && r.license_plate.toUpperCase() === plate.toUpperCase()
+            );
+
+            if (plateInQueue) {
+                showError(`ทะเบียน ${plate} ยังรอชั่งออกอยู่ (เลขที่: ${plateInQueue.ticket_no})`);
+                document.getElementById('weighInBtn').disabled = true;
+                document.getElementById('weighOutBtn').disabled = false;
+                // Auto select for weigh-out
+                selectForWeighOut(plateInQueue.ticket_no, plateInQueue.license_plate,
+                    plateInQueue.farmer_name, plateInQueue.first_weight);
+                console.warn('⚠️ Plate in pending queue, switching to weigh-out mode');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/farmers/by-plate/${encodeURIComponent(plate)}`);
+
+                if (response.ok) {
+                    const farmer = await response.json();
+
+                    if (farmer && farmer.id) {
+                        // Farmer found!
+                        currentFarmer = farmer;
+                        displayFoundFarmer(farmer);
+                        document.getElementById('weighInBtn').disabled = false;
+                        console.log('✅ Found farmer:', farmer);
+                    } else {
+                        // Farmer not found - show registration form
+                        showNewFarmerForm();
+                    }
+                } else if (response.status === 404) {
+                    // API returned 404 - show registration form
+                    showNewFarmerForm();
+                } else {
+                    throw new Error('Failed to lookup farmer');
+                }
+            } catch (error) {
+                console.error('Lookup error:', error);
+                // On any error, allow manual registration
+                showNewFarmerForm();
+            }
+        }
+
+        // Display found farmer
+        function displayFoundFarmer(farmer) {
+            document.getElementById('farmerFoundSection').style.display = 'block';
+            document.getElementById('newFarmerForm').classList.remove('show');
+
+            document.getElementById('farmerPlate').textContent = currentPlate;
+            document.getElementById('farmerName').textContent = farmer.name || '-';
+            document.getElementById('farmerPhone').textContent = farmer.phone || '-';
+        }
+
+        // Show new farmer registration form
+        function showNewFarmerForm() {
+            currentFarmer = null;
+            document.getElementById('farmerFoundSection').style.display = 'none';
+            document.getElementById('newFarmerForm').classList.add('show');
+            document.getElementById('newFarmerName').value = '';
+            document.getElementById('newFarmerPhone').value = '';
+            console.log('📝 Plate not found, showing registration form');
+        }
+
+        // Register new farmer
+        async function registerNewFarmer() {
+            const name = document.getElementById('newFarmerName').value.trim();
+            const phone = document.getElementById('newFarmerPhone').value.trim();
+
+            if (!name) {
+                showError('กรุณากรอกชื่อชาวไร่');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/farmers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone || null,
+                        line_id: null,
+                        address: null,
+                        license_plate: currentPlate  // ส่งเลขทะเบียนรถด้วย
+                    })
+                });
+
+                if (response.ok) {
+                    const newFarmer = await response.json();
+                    currentFarmer = newFarmer;
+
+                    // Hide form and show farmer info
+                    document.getElementById('newFarmerForm').classList.remove('show');
+                    displayFoundFarmer(newFarmer);
+                    document.getElementById('weighInBtn').disabled = false;
+
+                    console.log('✅ Registered new farmer:', newFarmer);
+                } else {
+                    throw new Error('Failed to register farmer');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showError('เกิดข้อผิดพลาดในการลงทะเบียน: ' + error.message);
+            }
+        }
+
+        // =========================================
+        // EVENT LISTENERS
+        // =========================================
+
+        // Plate lookup button
+        document.getElementById('lookupPlateBtn').addEventListener('click', lookupFarmerByPlate);
+
+        // Plate input - Enter key
+        document.getElementById('plateInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                lookupFarmerByPlate();
+            }
+        });
+
+        // Register farmer button
+        document.getElementById('registerFarmerBtn').addEventListener('click', registerNewFarmer);
+
+        // OCR Scan button - DISABLED
+        // document.getElementById('scanOcrBtn').addEventListener('click', scanPlateOCR);
+
+        // Confirm auto-detected plate button
+        document.getElementById('confirmAutoPlateBtn').addEventListener('click', confirmAutoPlate);
+
+        // =========================================
+        // OCR SCAN FUNCTION
+        // =========================================
+
+        // async function scanPlateOCR() {
+        //     const btn = document.getElementById('scanOcrBtn');
+        //     const originalText = btn.textContent;
+        //     const plateInput = document.getElementById('plateInput');
+
+        //     btn.textContent = '🔄 กำลังสแกน...';
+        //     btn.disabled = true;
+
+        //     try {
+        //         const response = await fetch('/api/camera/ocr');
+        //         const result = await response.json();
+
+        //         if (result.success && result.plate) {
+        //             // Fill in the detected plate
+        //             plateInput.value = result.plate;
+        //             console.log('✅ OCR detected plate:', result.plate, 'confidence:', result.confidence);
+
+        //             // Show success briefly
+        //             btn.textContent = '✅ พบ: ' + result.plate;
+
+        //             // Auto lookup farmer
+        //             setTimeout(() => {
+        //                 lookupFarmerByPlate();
+        //                 btn.textContent = originalText;
+        //                 btn.disabled = false;
+        //             }, 1000);
+        //         } else if (result.raw_text) {
+        //             // Show raw text for manual correction
+        //             plateInput.value = result.raw_text.substring(0, 20);
+        //             btn.textContent = '⚠️ กรุณาตรวจสอบ';
+        //             console.log('⚠️ OCR raw text:', result.raw_text);
+        //             setTimeout(() => {
+        //                 btn.textContent = originalText;
+        //                 btn.disabled = false;
+        //             }, 2000);
+        //         } else {
+        //             throw new Error(result.error || 'ไม่พบป้ายทะเบียน');
+        //         }
+
+        //     } catch (error) {
+        //         console.error('OCR scan error:', error);
+        //         btn.textContent = '❌ สแกนไม่สำเร็จ';
+        //         showError('OCR: ' + error.message);
+        //         setTimeout(() => {
+        //             btn.textContent = originalText;
+        //             btn.disabled = false;
+        //         }, 2000);
+        //     }
+        // }
+
+        // DateTime update
+        function updateDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            const timeStr = now.toLocaleTimeString('th-TH', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('datetime').textContent = dateStr + ' ' + timeStr;
+        }
+
+        // Initialize camera stream from backend MJPEG endpoint
+        // async function initCameraStream() {
+        //     const cameraFeed = document.querySelector('.camera-feed');
+        //     const video = document.getElementById('cameraStream');
+
+        //     try {
+        //         // Check camera status first
+        //         const statusResp = await fetch('/api/camera/status');
+        //         const status = await statusResp.json();
+
+        //         if (status.available) {
+        //             // Replace video element with img for MJPEG stream
+        //             if (video) {
+        //                 video.style.display = 'none';
+        //             }
+
+        //             // Create or update stream image
+        //             let streamImg = document.getElementById('cameraStreamImg');
+        //             if (!streamImg) {
+        //                 streamImg = document.createElement('img');
+        //                 streamImg.id = 'cameraStreamImg';
+        //                 streamImg.style.cssText = 'width: 100%; height: auto; border-radius: 8px;';
+        //                 cameraFeed.insertBefore(streamImg, cameraFeed.querySelector('.plate-detected'));
+        //             }
+
+        //             // Set MJPEG stream source
+        //             streamImg.src = '/api/camera/stream?' + Date.now();
+        //             streamImg.alt = 'Camera Stream';
+
+        //             console.log('📷 Camera stream connected:', status.width + 'x' + status.height);
+        //         } else {
+        //             throw new Error(status.message || 'Camera not available');
+        //         }
+
+        //     } catch (error) {
+        //         console.error('Camera error:', error);
+
+        //         // Show fallback message
+        //         if (cameraFeed) {
+        //             const existingImg = document.getElementById('cameraStreamImg');
+        //             if (existingImg) existingImg.remove();
+
+        //             if (video) video.style.display = 'none';
+
+        //             // Check if placeholder already exists
+        //             if (!document.getElementById('cameraPlaceholder')) {
+        //                 const placeholder = document.createElement('div');
+        //                 placeholder.id = 'cameraPlaceholder';
+        //                 placeholder.innerHTML = `
+        //                     <div style="background: #333; padding: 40px; border-radius: 10px; text-align: center;">
+        //                         <div style="font-size: 48px; margin-bottom: 15px;">📷</div>
+        //                         <div style="color: #ffa500; font-size: 16px;">กำลังเชื่อมต่อกล้อง...</div>
+        //                         <div style="color: #888; font-size: 12px; margin-top: 10px;">${error.message || 'Connecting...'}</div>
+        //                         <button onclick="initCameraStream()" style="margin-top: 15px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        //                             🔄 ลองใหม่
+        //                         </button>
+        //                     </div>
+        //                 `;
+        //                 cameraFeed.insertBefore(placeholder, cameraFeed.querySelector('.plate-detected'));
+        //             }
+        //         }
+
+        //         // Retry after 3 seconds
+        //         setTimeout(initCameraStream, 3000);
+        //     }
+        // }
+
+        // =========================================
+        // PENDING QUEUE FUNCTIONS
+        // =========================================
+
+        async function loadPendingQueue() {
+            try {
+                console.log('🔄 Loading pending queue...');
+                const response = await fetch('/api/weighing/pending');
+
+                if (!response.ok) {
+                    console.error('Failed to fetch pending queue:', response.status);
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('📋 Pending queue data:', data);
+
+                if (data.success) {
+                    pendingRecords = data.records || []; // Store for duplicate checking
+                    renderPendingQueue(data.records);
+                    document.getElementById('pendingCount').textContent = data.count;
+                } else {
+                    console.warn('API returned success=false');
+                }
+            } catch (error) {
+                console.error('Error loading pending queue:', error);
+            }
+        }
+
+        function renderPendingQueue(records) {
+            const container = document.getElementById('pendingList');
+
+            if (!records || records.length === 0) {
+                container.innerHTML = `
+                    <div class="pending-empty">
+                        <span>🚛</span>
+                        ยังไม่มีรถรอชั่งออก
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = records.map((record, index) => `
+                <div class="pending-item" 
+                     data-ticket="${record.ticket_no}"
+                     data-plate="${record.license_plate}"
+                     data-farmer="${record.farmer_name || 'ไม่ระบุ'}"
+                     data-weight="${record.first_weight}"
+                     data-index="${index}">
+                    <div class="plate">🚛 ${record.license_plate}</div>
+                    <div class="farmer">${record.farmer_name || 'ไม่ระบุ'}</div>
+                    <div class="info">
+                        <span>⏰ ${record.weigh_in_time || '-'}</span>
+                        <span class="weight">⚖️ ${Number(record.first_weight || 0).toLocaleString()} kg</span>
+                    </div>
+                    <button class="select-btn">เลือกชั่งออก →</button>
+                </div>
+            `).join('');
+
+            // Add click handlers using event delegation
+            container.querySelectorAll('.pending-item').forEach(item => {
+                item.addEventListener('click', function () {
+                    const ticketNo = this.dataset.ticket;
+                    const plate = this.dataset.plate;
+                    const farmerName = this.dataset.farmer;
+                    const firstWeight = parseFloat(this.dataset.weight) || 0;
+
+                    selectForWeighOut(ticketNo, plate, farmerName, firstWeight);
+                });
+            });
+        }
+
+        function selectForWeighOut(ticketNo, plate, farmerName, firstWeight) {
+            console.log('🎯 selectForWeighOut called with:', { ticketNo, plate, farmerName, firstWeight });
+
+            try {
+                // Fill in the form with selected truck data
+                const plateInput = document.getElementById('plateInput');
+                const farmerInput = document.getElementById('farmerInput');
+                const firstWeightEl = document.getElementById('firstWeight');
+                const weighInBtn = document.getElementById('weighInBtn');
+                const weighOutBtn = document.getElementById('weighOutBtn');
+
+                console.log('Elements found:', {
+                    plateInput: !!plateInput,
+                    farmerInput: !!farmerInput,
+                    firstWeightEl: !!firstWeightEl,
+                    weighInBtn: !!weighInBtn,
+                    weighOutBtn: !!weighOutBtn
+                });
+
+                if (plateInput) plateInput.value = plate;
+                if (farmerInput) farmerInput.value = farmerName;
+                if (firstWeightEl) firstWeightEl.textContent = Number(firstWeight).toLocaleString() + ' kg';
+
+                // Set state for weigh-out - IMPORTANT: set both currentPlate and currentTicketNo
+                currentPlate = plate;
+                currentTicketNo = ticketNo;
+                weighInCompleted = true;
+
+                // Enable weigh-out button, disable weigh-in
+                if (weighInBtn) weighInBtn.disabled = true;
+                if (weighOutBtn) weighOutBtn.disabled = false;
+
+                // Update status
+                const statusIndicator = document.getElementById('systemStatus');
+                if (statusIndicator) {
+                    statusIndicator.textContent = `เลือกรถ ${plate} - พร้อมชั่งออก (เลขที่: ${ticketNo})`;
+                    statusIndicator.classList.add('connected');
+                }
+
+                // Visual feedback - highlight selected item
+                document.querySelectorAll('.pending-item').forEach(item => {
+                    item.style.borderColor = item.dataset.ticket === ticketNo ? '#00ff88' : '';
+                });
+
+                console.log(`✅ Selected for weigh-out: Plate=${plate}, Ticket=${ticketNo}, FirstWeight=${firstWeight}`);
+                console.log('Current state:', { currentPlate, currentTicketNo, weighInCompleted });
+
+            } catch (error) {
+                console.error('❌ Error in selectForWeighOut:', error);
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            connect();           // Main WebSocket (port 8000)
+            connectWeightWs();   // Weight WebSocket (port 8001)
+            loadPendingQueue();  // Load pending queue
+            setInterval(loadPendingQueue, 10000); // Refresh every 10 seconds
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopHeartbeat();
+            if (reconnectTimeout) {
+                clearTimeout(reconnectTimeout);
+            }
+            if (ws) {
+                ws.close();
+            }
+        });
+    </script>
+</body>
+
+</html>

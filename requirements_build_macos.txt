@@ -1,0 +1,8 @@
+# macOS build dependencies
+# Install with: pip install -r requirements_build_macos.txt
+
+py2app>=0.28
+pyinstaller>=5.13.0  # Alternative, but py2app is preferred for .app bundles
+
+# All regular requirements
+-r requirements.txt

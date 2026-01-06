@@ -1,0 +1,25 @@
+[Unit]
+Description=Cloudflare Tunnel for Weighbridge
+After=network-online.target weighbridge.service
+Wants=network-online.target
+Requires=weighbridge.service
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/home/admin
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run --token eyJhIjoiNDJjYTdjYTdkMjYzMDhhOTJhYTZjMjNjZjYwMTdiOGIiLCJ0IjoiYmMyNjU3ODktYTk1Mi00MTQyLTg5YTEtMDAwMTVlZDA2ZGVjIiwicyI6Ik9XWXlNVFV6T0dZdFlqWTNPUzAwT1RkaExUZzFOelV0TmpCaU56QXhOalk0TldJMSJ9
+# ExecStart=/usr/local/bin/cloudflared tunnel run --url localhost:8000/
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+# Environment
+Environment="TUNNEL_ORIGIN_CERT=/home/admin/.cloudflared/cert.pem"
+
+[Install]
+WantedBy=multi-user.target

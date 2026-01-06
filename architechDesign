@@ -1,0 +1,33 @@
+┌─────────────────────────────────────────────────────────────┐
+│                   DESKTOP APPLICATION                        │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │         Frontend Layer (Electron/React)              │   │
+│  │  - One-Screen Dashboard                              │   │
+│  │  - Real-time Weight Display                          │   │
+│  │  - Live Camera Feed                                  │   │
+│  │  - Farmer Information Panel                          │   │
+│  └────────────────┬─────────────────────────────────────┘   │
+│                   │ HTTP/WebSocket                           │
+│  ┌────────────────▼─────────────────────────────────────┐   │
+│  │      Application Server (FastAPI/Python)             │   │
+│  │  - Business Logic Layer                              │   │
+│  │  - Weighing Process State Machine                    │   │
+│  │  - Validation & Calculation Engine                   │   │
+│  └────┬──────┬──────┬──────┬──────┬──────┬─────────────┘   │
+│       │      │      │      │      │      │                  │
+│  ┌────▼──┐ ┌─▼────┐ ┌▼───┐ ┌▼───┐ ┌▼───┐ ┌▼──────────┐   │
+│  │Serial │ │Camera│ │GPIO│ │Print│ │Line│ │Local DB   │   │
+│  │Handler│ │OCR   │ │Ctrl│ │Svc │ │API │ │(SQLite)   │   │
+│  └───────┘ └──────┘ └────┘ └────┘ └────┘ └───┬───────┘   │
+│       │        │       │      │      │        │            │
+└───────┼────────┼───────┼──────┼──────┼────────┼────────────┘
+        │        │       │      │      │        │
+   ┌────▼────┐ ┌─▼───┐ ┌▼────┐ ┌▼───┐ │   ┌────▼─────────┐
+   │ RS232   │ │ USB │ │ESP32│ │USB │ │   │  Background  │
+   │ Scale   │ │ Cam │ │Relay│ │Prnt│ │   │  Sync Worker │
+   └─────────┘ └─────┘ └─────┘ └────┘ │   └──────┬───────┘
+                                        │          │
+                                        │     ┌────▼──────┐
+                                        └────►│Cloud MySQL│
+                                              │ (sync)    │
+                                              └───────────┘

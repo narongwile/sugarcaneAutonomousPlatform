@@ -1,0 +1,83 @@
+database:
+  backup_path: backups/
+  local_db_path: data/local.db
+  retention_days: 30
+  wal_mode: true
+hardware:
+  camera:
+    device_index: 0
+    device_path: /dev/video0
+    fps: 30
+    format: MJPG
+    ocr_confidence_threshold: 0.7
+    resolution_height: 720
+    resolution_width: 1280
+    auto_detect: true
+  esp32:
+    ip_address: 192.168.1.100
+    port: 80
+    retry_attempts: 3
+    timeout_seconds: 5
+  printer:
+    auto_cut: true
+    paper_width: 80
+    product_id: '0x0e15'
+    vendor_id: '0x04b8'
+  serial_port:
+    auto_detect: true
+    baudrate: 2400
+    port: /dev/ttyUSB0
+    retry_attempts: 3
+    timeout: 1
+monitoring:
+  alert_on_component_failure: true
+  alert_threshold_failures: 3
+  health_check_interval_seconds: 30
+  metrics_export_enabled: true
+  metrics_port: 9090
+notifications:
+  email:
+    admin_email: admin@example.com
+    enabled: false
+    smtp_port: 587
+    smtp_server: smtp.gmail.com
+  line:
+    enabled: true
+    notify_token: ''
+    send_on_complete: true
+    send_on_first_weigh: true
+security:
+  lockout_duration_minutes: 15
+  max_login_attempts: 5
+  password_min_length: 6
+  require_authentication: true
+  session_timeout_hours: 8
+sync:
+  batch_size: 50
+  cloud_api_url: https://api.sugarcane.example.com
+  enabled: true
+  max_retry_attempts: 5
+  retry_delay_seconds: 60
+  sync_interval_seconds: 30
+system:
+  auto_backup: true
+  backup_interval_hours: 4
+  language: th
+  site_code: SC001
+  site_name: ลานชั่งอ้อย
+  timezone: Asia/Bangkok
+ui:
+  auto_refresh_interval_seconds: 1
+  confirm_timeout_seconds: 30
+  font_size: medium
+  show_camera_feed: true
+  theme: dark
+weighing:
+  allow_manual_plate_entry: true
+  auto_tare: false
+  barrier_open_duration_seconds: 10
+  max_truck_weight_kg: 50000
+  min_truck_weight_kg: 500
+  require_plate_confirmation: true
+  stability_duration_seconds: 3
+  stability_threshold_kg: 10

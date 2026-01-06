@@ -1,0 +1,37 @@
+# Core dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+websockets>=12.0
+pydantic>=2.4.0
+
+# Database
+aiosqlite>=0.19.0  # For async SQLite (optional, can use sync sqlite3)
+
+# Hardware interfaces
+pyserial>=3.5
+pyserial-asyncio>=0.6  # For async serial support
+opencv-python>=4.8.0
+paddleocr>=2.7.0
+requests>=2.31.0
+
+# GUI (for employee interface)
+# tkinter is included with Python standard library
+websocket-client>=1.6.0  # For WebSocket client in GUI
+
+# Monitoring & Logging
+prometheus-client>=0.19.0
+
+# Reporting
+pandas>=2.1.0
+matplotlib>=3.8.0
+
+# Configuration
+pyyaml>=6.0.1
+
+# Utilities
+python-multipart>=0.0.6  # For file uploads in FastAPI
+
+# Platform-specific (optional)
+# macOS: These may be needed for some features
+# pillow>=10.0.0  # For image processing (if opencv-python fails on macOS)
+

@@ -1,0 +1,1236 @@
+% Thai Technical Manual for Sugarcane Weighbridge System
+% Requires XeLaTeX or LuaLaTeX for Thai font support
+
+\documentclass[a4paper,12pt]{article}
+
+% Language and Font Setup
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{thai}
+\setotherlanguage{english}
+\setmainfont{TH Sarabun New}
+\newfontfamily\thaifont{TH Sarabun New}
+
+% Essential Packages
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\usetikzlibrary{shapes.geometric, arrows, positioning, calc, backgrounds, patterns}
+\pgfplotsset{compat=1.17}
+
+% Define colors
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{lightblue}{RGB}{173,216,230}
+\definecolor{techgreen}{RGB}{34,139,34}
+\definecolor{warningred}{RGB}{220,20,60}
+\definecolor{codegray}{RGB}{248,248,248}
+
+% Configure listings package
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codegray},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=2,
+    showstringspaces=false
+}
+
+% Header and Footer
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small คู่มือเทคนิคระบบลานชั่งอ้อยอัตโนมัติ}
+\fancyhead[R]{\small เอกสารสำหรับช่างติดตั้ง}
+\fancyfoot[C]{\thepage}
+
+% Custom commands
+\newcommand{\version}{1.0}
+\newcommand{\docdate}{\today}
+
+% Title page setup
+\title{
+    \vspace{-2cm}
+    \Huge\textbf{คู่มือเทคนิคระบบลานชั่งอ้อยอัตโนมัติ}\\
+    \vspace{0.5cm}
+    \Large{Smart Sugarcane Weighbridge Platform}\\
+    \vspace{0.3cm}
+    \large{เอกสารสำหรับช่างผู้ติดตั้งและบำรุงรักษาระบบ}
+}
+\author{
+    ฝ่ายวิศวกรรม\\
+    Version \version
+}
+\date{\docdate}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{2cm}
+% Image placeholder - replace with actual image file if available
+% \includegraphics[width=0.6\textwidth]{weighbridge-overview.png}
+
+\vspace{1cm}
+\begin{tabular}{ll}
+\toprule
+\textbf{เอกสารเลขที่} & WB-TECH-001 \\
+\textbf{เวอร์ชัน} & \version \\
+\textbf{วันที่ออกเอกสาร} & \docdate \\
+\textbf{สถานะ} & ใช้งานจริง (Production) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+
+\begin{center}
+\textcolor{warningred}{\textbf{คำเตือน:}} เอกสารนี้มีข้อมูลทางเทคนิคสำหรับช่างผู้ติดตั้งเท่านั้น\\
+ห้ามดัดแปลงหรือติดตั้งโดยผู้ที่ไม่ได้รับการอบรม
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==================== SECTION 1 ====================
+\section{ภาพรวมของระบบ}
+
+\subsection{วัตถุประสงค์ของเอกสาร}
+
+เอกสารฉบับนี้จัดทำขึ้นเพื่อเป็นแนวทางสำหรับช่างผู้ติดตั้งและบำรุงรักษาระบบลานชั่งอ้อยอัตโนมัติ โดยครอบคลุมรายละเอียดทางเทคนิคที่จำเป็นต่อการติดตั้ง การเชื่อมต่ออุปกรณ์ และการแก้ไขปัญหาเบื้องต้น เอกสารนี้ออกแบบมาให้ช่างผู้ติดตั้งสามารถเข้าใจหลักการทำงานของระบบได้อย่างถูกต้องและครบถ้วน เพื่อให้สามารถติดตั้งระบบได้อย่างมีประสิทธิภาพและปลอดภัย
+
+\subsection{องค์ประกอบหลักของระบบ}
+
+ระบบลานชั่งอ้อยอัตโนมัติประกอบด้วยส่วนประกอบหลักสี่ส่วน ได้แแก่ หน่วยควบคุมกลางซึ่งเป็นคอมพิวเตอร์ที่ติดตั้งระบบปฏิบัติการ Windows หรือ Linux สำหรับประมวลผลและควบคุมการทำงานทั้งหมด อุปกรณ์รับข้อมูลน้ำหนักจากเครื่องชั่งผ่านการเชื่อมต่อแบบ RS232 หรือ RS485 กล้องถ่ายภาพสำหรับจับภาพและจดจำป้ายทะเบียนรถอัตโนมัติ และระบบควบคุมอุปกรณ์ภายนอกผ่านบอร์ด ESP32 ที่ใช้สำหรับควบคุมไฟจราจรและไม้กั้นรถ
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=2cm,
+    block/.style={rectangle, draw, fill=lightblue!30, text width=3.5cm, text centered, rounded corners, minimum height=1cm},
+    line/.style={draw, -latex', thick}
+]
+
+% Central PC
+\node[block, fill=darkblue!20] (pc) {\textbf{คอมพิวเตอร์}\\\small Windows/Linux};
+
+% Input devices
+\node[block, above left of=pc, xshift=-1cm] (scale) {\textbf{เครื่องชั่งน้ำหนัก}\\\small RS232/485};
+\node[block, above right of=pc, xshift=1cm] (camera) {\textbf{กล้องจับภาพ}\\\small USB WebCam};
+
+% Output devices
+\node[block, below left of=pc, xshift=-1cm] (esp32) {\textbf{ESP32 Relay}\\\small WiFi/LAN};
+\node[block, below right of=pc, xshift=1cm] (printer) {\textbf{เครื่องพิมพ์}\\\small USB};
+
+% External devices
+\node[block, below of=esp32, yshift=-0.5cm, fill=techgreen!20] (traffic) {\textbf{ไฟจราจร}\\\small 220V AC};
+\node[block, right of=traffic, xshift=1.5cm, fill=techgreen!20] (barrier) {\textbf{ไม้กั้นรถ}\\\small 220V AC};
+
+% Connections
+\path[line] (scale) -- node[left, font=\small] {Serial} (pc);
+\path[line] (camera) -- node[right, font=\small] {USB} (pc);
+\path[line] (pc) -- node[left, font=\small] {TCP/IP} (esp32);
+\path[line] (pc) -- node[right, font=\small] {USB} (printer);
+\path[line] (esp32) -- node[left, font=\small] {Relay} (traffic);
+\path[line] (esp32) -- node[right, font=\small] {Relay} (barrier);
+
+\end{tikzpicture}
+\caption{แผนภาพโครงสร้างระบบโดยรวม}
+\label{fig:system-overview}
+\end{figure}
+
+\subsection{หลักการทำงานของระบบ}
+
+ระบบทำงานโดยอัตโนมัติตามลำดับขั้นตอนที่กำหนดไว้ เมื่อรถบรรทุกขึ้นชั่ง ระบบจะตรวจจับน้ำหนักผ่านเครื่องชั่งที่เชื่อมต่อกับคอมพิวเตอร์ เมื่อน้ำหนักคงที่ กล้องจะทำการจับภาพป้ายทะเบียนรถและใช้เทคโนโลยี OCR ในการแปลงเป็นตัวอักษร ระบบจะค้นหาข้อมูลชาวไร่จากฐานข้อมูลและแสดงผลบนหน้าจอให้พนักงานยืนยัน หลังจากพนักงานยืนยันข้อมูลแล้ว ระบบจะพิมพ์ใบชั่งและสั่งให้ไฟจราจรเปลี่ยนจากสีแดงเป็นสีเขียว พร้อมเปิดไม้กั้นให้รถออกจากลานชั่ง ข้อมูลทั้งหมดจะถูกบันทึกลงฐานข้อมูลในเครื่องก่อน และจะมีการซิงค์ข้อมูลไปยัง Cloud Server เมื่อมีการเชื่อมต่ออินเทอร์เน็ต
+
+% ==================== SECTION 2 ====================
+\section{คุณสมบัติทางเทคนิคของอุปกรณ์}
+
+\subsection{คอมพิวเตอร์หน่วยควบคุมกลาง}
+
+คอมพิวเตอร์ที่ใช้เป็นหน่วยควบคุมกลางต้องมีคุณสมบัติขั้นต่ำดังนี้ ตัวประมวลผลต้องเป็น Intel Core i5 Generation 8 ขึ้นไปหรือเทียบเท่า หน่วยความจำแรม RAM ต้องมีขนาดไม่น้อยกว่า 8 GB ฮาร์ดดิสก์หรือ SSD มีพื้นที่เก็บข้อมูลไม่น้อยกว่า 256 GB สำหรับระบบปฏิบัติการและโปรแกรม และอีก 500 GB สำหรับเก็บข้อมูลและภาพถ่าย มีช่องเชื่อมต่อ USB 3.0 อย่างน้อย 4 พอร์ต มีช่อง Serial Port RS232 อย่างน้อย 1 พอร์ต หรือใช้อุปกรณ์แปลง USB to RS232 และมีช่อง LAN Gigabit Ethernet สำหรับเชื่อมต่อเครือข่าย
+
+\begin{table}[H]
+\centering
+\caption{คุณสมบัติทางเทคนิคคอมพิวเตอร์หน่วยควบคุม}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{รายการ} & \textbf{ข้อกำหนด} \\ \hline
+CPU & Intel Core i5 Gen 8+ หรือ AMD Ryzen 5 2000+ \\ \hline
+RAM & 8 GB DDR4 ขึ้นไป (แนะนำ 16 GB) \\ \hline
+Storage & 256 GB SSD (System) + 500 GB HDD (Data) \\ \hline
+USB Ports & 4 พอร์ตขึ้นไป (USB 3.0) \\ \hline
+Serial Port & RS232 DB9 (1 พอร์ต) หรือใช้ USB Converter \\ \hline
+Network & Gigabit Ethernet LAN \\ \hline
+OS Support & Windows 10/11 Pro หรือ Ubuntu 20.04 LTS+ \\ \hline
+Power Supply & UPS 1000VA ขึ้นไปเพื่อป้องกันไฟตก \\ \hline
+\end{tabularx}
+\label{tab:pc-specs}
+\end{table}
+
+\subsection{เครื่องชั่งน้ำหนักและหัวแสดงผล (Indicator)}
+
+เครื่องชั่งน้ำหนักที่ใช้กับระบบนี้ต้องเป็นเครื่องชั่งแบบดิจิทัลที่มีหัวแสดงผล (Weight Indicator) ที่รองรับการเชื่อมต่อแบบ RS232 หรือ RS485 โดยหัวแสดงผลต้องสามารถส่งข้อมูลน้ำหนักออกมาในรูปแบบ ASCII Protocol ที่มาตรฐาน เช่น โปรโตคอล Continuous Output หรือ Demand Mode ที่สามารถตั้งค่าได้
+
+การเชื่อมต่อแบบ RS232 จะใช้สาย Serial Cable ที่มีหัวต่อ DB9 (9 pins) ซึ่งเป็นมาตรฐานทั่วไป การตั้งค่าการสื่อสารโดยทั่วไปจะเป็น Baud Rate 9600 bps, Data Bits 8 bits, Parity None และ Stop Bits 1 bit อย่างไรก็ตาม ค่าเหล่านี้อาจแตกต่างกันไปตามรุ่นของเครื่อง จึงต้องตรวจสอบจาก Manual ของผู้ผลิต
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8]
+% RS232 Cable diagram
+\draw[thick] (0,0) rectangle (2,1.5);
+\node at (1,0.75) {Indicator};
+
+\draw[thick] (8,0) rectangle (10,1.5);
+\node at (9,0.75) {PC};
+
+% DB9 connectors
+\draw[thick, fill=gray!30] (2,0.5) -- (2.5,0.5) -- (2.5,1) -- (2,1) -- cycle;
+\draw[thick, fill=gray!30] (7.5,0.5) -- (8,0.5) -- (8,1) -- (7.5,1) -- cycle;
+
+% Cable
+\draw[very thick, blue] (2.5,0.75) -- (7.5,0.75);
+\node[above] at (5,0.75) {\small RS232 Serial Cable};
+
+% Pin connections
+\node[below, font=\tiny, align=center] at (2.25,0.3) {DB9\\Female};
+\node[below, font=\tiny, align=center] at (7.75,0.3) {DB9\\Male};
+
+% Signal lines
+\draw[thick, ->] (2.7,1.2) -- (7.3,1.2);
+\node[above, font=\tiny] at (5,1.2) {TX (Pin 2)};
+
+\draw[thick, <-] (2.7,0.3) -- (7.3,0.3);
+\node[below, font=\tiny] at (5,0.3) {RX (Pin 3)};
+
+\draw[thick] (2.7,-0.1) -- (7.3,-0.1);
+\node[below, font=\tiny] at (5,-0.1) {GND (Pin 5)};
+
+\end{tikzpicture}
+\caption{การเชื่อมต่อสาย RS232 ระหว่าง Indicator กับคอมพิวเตอร์}
+\label{fig:rs232-connection}
+\end{figure}
+
+\subsection{รูปแบบข้อมูลที่ส่งจาก Weight Indicator}
+
+หัวแสดงผลน้ำหนักจะส่งข้อมูลในรูปแบบ ASCII String ที่มีโครงสร้างตามมาตรฐานของแต่ละผู้ผลิต ตัวอย่างรูปแบบข้อมูลที่พบบ่อย เช่น ST,GS,+012345.0kg หรือ +012345kg ST โดยมีความหมายดังนี้ ST หมายถึง Stable คือน้ำหนักคงที่ GS หมายถึง Gross Weight คือน้ำหนักรวม เครื่องหมาย + หรือ - แสดงทิศทางของน้ำหนัก และตัวเลขคือค่าน้ำหนักที่วัดได้พร้อมหน่วย
+
+\begin{table}[H]
+\centering
+\caption{ตัวอย่างรูปแบบข้อมูลจาก Weight Indicator}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Protocol} & \textbf{ตัวอย่างข้อมูล} & \textbf{คำอธิบาย} \\ \hline
+Standard ASCII & ST,GS,+012345.0kg & Stable, Gross, +12345.0 kg \\ \hline
+Compact Format & +012345 ST & +12345 kg, Stable \\ \hline
+Extended Format & W:+12345.0,U:ST,M:GS & Weight, Unit Stable, Mode Gross \\ \hline
+\end{tabularx}
+\label{tab:weight-protocol}
+\end{table}
+
+\subsection{กล้องถ่ายภาพ (USB Webcam)}
+
+กล้องที่ใช้สำหรับระบบต้องเป็นกล้อง USB Webcam ที่มีความละเอียดไม่ต่ำกว่า 1280x720 pixels (720p) และสามารถถ่ายภาพได้อย่างน้อย 30 เฟรมต่อวินาที กล้องต้องมีฟีเจอร์ Auto Focus เพื่อปรับโฟกัสอัตโนมัติตามระยะของป้ายทะเบียน และควรมี Wide Dynamic Range หรือ HDR เพื่อให้สามารถถ่ายภาพได้ชัดเจนทั้งในสภาพแสงสว่างมากหรือน้อย
+
+การติดตั้งกล้องต้องคำนึงถึงตำแหน่งและมุมมองที่เหมาะสม โดยทั่วไปแนะนำให้ติดตั้งกล้องในตำแหน่งที่สามารถมองเห็นป้ายทะเบียนหน้ารถได้ชัดเจน ระยะห่างระหว่างกล้องกับป้ายทะเบียนควรอยู่ในช่วง 2-4 เมตร มุมของกล้องควรอยู่ในช่วง 15-30 องศาจากแนวระนาบเพื่อลดแสงสะท้อนจากป้ายทะเบียน
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+% Weighbridge platform
+\draw[thick, fill=gray!20] (0,0) rectangle (8,0.3);
+\node at (4,-0.5) {ลานชั่ง};
+
+% Truck
+\draw[thick, fill=blue!20] (3,0.3) rectangle (5,1.5);
+\draw[thick, fill=white] (3.2,0.5) rectangle (3.8,0.8);
+\node[font=\tiny] at (3.5,0.65) {1กข-2345};
+
+% Camera pole
+\draw[thick] (1,0.3) -- (1,3);
+\draw[thick, fill=gray!50] (0.8,3) rectangle (1.2,3.3);
+
+% Camera
+\draw[thick, fill=black!70] (0.9,3.3) -- (1.1,3.3) -- (1.15,3.5) -- (0.85,3.5) -- cycle;
+
+% Camera view cone
+\draw[dashed, thick, blue] (1,3.4) -- (3.5,0.65);
+\draw[dashed, thick, blue] (1,3.4) -- (3.2,1.2);
+\draw[dashed, thick, blue] (1,3.4) -- (3.2,0.3);
+
+% Dimensions
+\draw[<->, thick] (1,3.8) -- (3.5,3.8);
+\node[above] at (2.25,3.8) {\small 2-4 เมตร};
+
+% Angle
+\draw[->] (1,3.4) -- (1.5,3.4);
+\draw[->] (1,3.4) -- (1.3,2.9);
+\node at (1.6,3.1) {\tiny 15-30°};
+
+% Labels
+\node[above] at (1,3.5) {\small กล้อง};
+\node at (4,1) {\small รถบรรทุก};
+
+\end{tikzpicture}
+\caption{ตำแหน่งและมุมมองการติดตั้งกล้อง}
+\label{fig:camera-position}
+\end{figure}
+
+\subsection{บอร์ด ESP32 สำหรับควบคุม Relay}
+
+บอร์ด ESP32 เป็นไมโครคอนโทรลเลอร์ที่มี WiFi และ Bluetooth ในตัว ใช้สำหรับควบคุมอุปกรณ์ภายนอกผ่าน Relay Module การเลือกใช้ ESP32 Module ควรเป็นรุ่น ESP32-DevKitC หรือเทียบเท่าที่มีพอร์ต GPIO เพียงพอสำหรับเชื่อมต่อ Relay Module อย่างน้อย 4 ช่อง
+
+Relay Module ที่ใช้ควรเป็น 4 Channel Relay Module ที่รองรับแรงดันไฟ 5V DC สำหรับควบคุม และสามารถสวิตช์โหลด AC 220V ได้ที่กระแสไม่เกิน 10A ต่อช่อง โดยมีการแยก Optocoupler เพื่อป้องกันสัญญาณรบกวนย้อนกลับมายัง ESP32
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=0.8, transform shape]
+
+% ESP32
+\draw[thick] (0,0) rectangle (3,4);
+\node at (1.5,3.5) {\textbf{ESP32}};
+\node[font=\tiny, align=left] at (1.5,2.8) {WiFi\\Bluetooth\\32-bit};
+
+% GPIO Pins
+\draw (3,3) -- (4,3) node[right, font=\small] {GPIO 25};
+\draw (3,2.5) -- (4,2.5) node[right, font=\small] {GPIO 26};
+\draw (3,2) -- (4,2) node[right, font=\small] {GPIO 27};
+\draw (3,1.5) -- (4,1.5) node[right, font=\small] {GND};
+\draw (3,1) -- (4,1) node[right, font=\small] {5V};
+
+% Relay Module
+\draw[thick] (6,0) rectangle (10,4);
+\node at (8,3.5) {\textbf{Relay Module}};
+\node[font=\tiny] at (8,3) {4 Channel};
+
+% Relay inputs
+\draw (6,2.8) -- (5,2.8) -- (4,3);
+\draw (6,2.5) -- (4.8,2.5) -- (4,2.5);
+\draw (6,2.2) -- (4.6,2.2) -- (4,2);
+\draw (6,1.5) -- (4,1.5);
+\draw (6,1) -- (4,1);
+
+% Relay outputs
+\draw (10,3) -- (11,3) node[right, font=\small] {แดง 220V};
+\draw (10,2.5) -- (11,2.5) node[right, font=\small] {เขียว 220V};
+\draw (10,2) -- (11,2) node[right, font=\small] {ไม้กั้น};
+\draw (10,1.5) -- (11,1.5) node[right, font=\small] {สำรอง};
+
+% Power supply
+\draw (1.5,0) -- (1.5,-1) node[below] {USB/5V Power};
+
+\end{circuitikz}
+\caption{แผนภาพการเชื่อมต่อ ESP32 กับ Relay Module}
+\label{fig:esp32-relay}
+\end{figure}
+
+\subsection{ไฟจราจรและไม้กั้นรถ}
+
+ไฟจราจรที่ใช้ควรเป็นไฟจราจร LED แบบ 2 สี (แดง-เขียว) ขนาดเส้นผ่านศูนย์กลาง 200 มิลลิเมตรหรือ 300 มิลลิเมตร ที่ทำงานด้วยแรงดันไฟฟ้า AC 220V โดยแต่ละสีจะมีสายไฟแยกออกมาคนละเส้นเพื่อควบคุมแยกกัน การติดตั้งไฟจราจรควรอยู่ในตำแหน่งที่พนักงานและคนขับรถสามารถมองเห็นได้ชัดเจน โดยทั่วไปจะติดตั้งที่ความสูงประมาณ 3-4 เมตรจากพื้น
+
+ไม้กั้นรถควรเป็นแบบอัตโนมัติที่มีมอเตอร์ไฟฟ้า AC 220V ในตัว มีระบบควบคุมที่สามารถรับสัญญาณเปิด-ปิดจาก Relay ได้ ระยะเวลาในการเปิด-ปิดไม้กั้นควรอยู่ในช่วง 3-6 วินาที และต้องมีระบบป้องกันการชนเพื่อความปลอดภัย เช่น Infrared Sensor หรือ Pressure Sensor
+
+% ==================== SECTION 3 ====================
+\section{แผนผังการติดตั้งและการเดินสายไฟฟ้า}
+
+\subsection{ภาพรวมการติดตั้งบริเวณลานชั่ง}
+
+การออกแบบพื้นที่ลานชั่งต้องคำนึงถึงการไหลเวียนของรถบรรทุก ตำแหน่งของอุปกรณ์ต่างๆ และความปลอดภัยในการใช้งาน พื้นที่โดยรวมควรมีขนาดไม่น้อยกว่า 20x30 เมตร เพื่อให้รถบรรทุกสามารถเข้า-ออกได้สะดวก
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.5]
+
+% Site boundary
+\draw[thick, dashed] (0,0) rectangle (20,15);
+\node[above] at (10,15) {\textbf{พื้นที่ลานชั่ง 20x30 เมตร}};
+
+% Weighbridge platform
+\draw[thick, fill=blue!20, pattern=north east lines] (8,6) rectangle (12,10);
+\node[rotate=90] at (10,8) {\small ลานชั่ง 3x4 m};
+
+% Entry road
+\draw[->, ultra thick, green!60!black] (0,8) -- (7,8);
+\node[left] at (0,8) {\small ทางเข้า};
+
+% Exit road
+\draw[->, ultra thick, red!60!black] (13,8) -- (20,8);
+\node[right] at (20,8) {\small ทางออก};
+
+% Control room
+\draw[thick, fill=gray!30] (14,11) rectangle (18,14);
+\node[align=center] at (16,12.5) {\small ห้องควบคุม\\PC + Monitor};
+
+% Camera pole 1 (Entry)
+\draw[thick, fill=brown!50] (6.5,7.7) rectangle (6.7,11);
+\draw[thick, fill=black] (6.4,11) rectangle (6.8,11.3);
+\node[left, font=\tiny] at (6.3,11.5) {กล้อง 1};
+
+% Camera pole 2 (Exit)
+\draw[thick, fill=brown!50] (13.3,7.7) rectangle (13.5,11);
+\draw[thick, fill=black] (13.2,11) rectangle (13.6,11.3);
+\node[right, font=\tiny] at (13.7,11.5) {กล้อง 2};
+
+% Traffic light 1 (Entry)
+\draw[thick, fill=yellow!30] (7,4.5) circle (0.4);
+\draw[thick, fill=red!50] (7,4.5) circle (0.2);
+\draw[thick] (7,4) -- (7,8);
+\node[below, font=\tiny] at (7,4) {ไฟ 1};
+
+% Traffic light 2 (Exit)
+\draw[thick, fill=yellow!30] (13,4.5) circle (0.4);
+\draw[thick, fill=green!50] (13,4.5) circle (0.2);
+\draw[thick] (13,4) -- (13,8);
+\node[below, font=\tiny] at (13,4) {ไฟ 2};
+
+% Barrier 1 (Entry)
+\draw[ultra thick, warningred] (7.5,7) -- (7.5,9) node[midway, right, font=\tiny] {ไม้กั้น};
+\draw[thick, fill=gray!50] (7.3,6.8) rectangle (7.7,7.2);
+
+% Barrier 2 (Exit)
+\draw[ultra thick, warningred] (12.5,7) -- (12.5,9);
+\draw[thick, fill=gray!50] (12.3,6.8) rectangle (12.7,7.2);
+
+% Weight indicator box
+\draw[thick, fill=orange!30] (11,10.5) rectangle (12,11.5);
+\node[right, font=\tiny] at (12.1,11) {Indicator};
+
+% ESP32 box
+\draw[thick, fill=cyan!30] (13,2) rectangle (14,3);
+\node[above, font=\tiny] at (13.5,3) {ESP32};
+
+% Cable paths
+\draw[dashed, blue, thick] (16,11) -- (11.5,11);
+\node[above, font=\tiny, blue] at (13.7,11) {RS232};
+
+\draw[dashed, green!60!black, thick] (16,11.5) -- (6.6,11.2);
+\draw[dashed, green!60!black, thick] (16,11.5) -- (13.4,11.2);
+\node[above, font=\tiny, green!60!black] at (11,11.7) {USB Camera};
+
+\draw[dashed, red, thick] (13.5,2.5) -- (7,4.5);
+\draw[dashed, red, thick] (13.5,2.5) -- (13,4.5);
+\draw[dashed, red, thick] (13.5,2.5) -- (7.5,7);
+\draw[dashed, red, thick] (13.5,2.5) -- (12.5,7);
+\node[below, font=\tiny, red] at (10,3) {AC 220V Control};
+
+% Dimensions
+\draw[<->, thick] (0,-1) -- (20,-1);
+\node[below] at (10,-1) {20 เมตร};
+
+\draw[<->, thick] (-1,0) -- (-1,15);
+\node[left, rotate=90] at (-1,7.5) {30 เมตร};
+
+% North arrow
+\draw[->, ultra thick] (18,1) -- (18,2);
+\node[right] at (18,1.5) {N};
+
+\end{tikzpicture}
+\caption{แผนผังภาพรวมการติดตั้งอุปกรณ์บริเวณลานชั่ง}
+\label{fig:site-layout}
+\end{figure}
+
+\subsection{การเดินสายไฟฟ้าและสัญญาณ}
+
+การเดินสายแบ่งเป็นสามระบบหลัก คือ สายไฟฟ้ากำลัง AC 220V สายสัญญาณ DC และสายเครือข่ายข้อมูล การวางสายทั้งหมดควรใช้ท่อร้อยสายเพื่อป้องกันความเสียหายจากสภาพแวดล้อมและสัตว์กัดแทะ
+
+\subsubsection{ระบบไฟฟ้ากำลัง 220V AC}
+
+สายไฟฟ้ากำลังต้องใช้สายไฟ VCT ขนาด 2x2.5 ตารางมิลลิเมตร หรือใหญ่กว่า ทุกอุปกรณ์ที่ใช้ไฟ 220V ต้องต่อสายดินเพื่อความปลอดภัย และต้องมี Circuit Breaker แยกวงจรสำหรับแต่ละอุปกรณ์
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=0.9, transform shape]
+
+% Main breaker (using switch symbol)
+\draw (0,0) to[normal open switch, l=Main 30A] (0,3);
+\draw (0,3) -- (3,3);
+
+% Sub breakers
+\draw (3,3) to[normal open switch, l=PC 10A] (6,3);
+\draw (3,2) to[normal open switch, l=Relay 10A] (6,2);
+\draw (3,1) to[normal open switch, l=Light 10A] (6,1);
+\draw (3,0) to[normal open switch, l=Barrier 15A] (6,0);
+
+% Connections
+\draw (3,3) -- (3,0);
+\draw (0,0) -- (0,-1) node[ground]{};
+\draw (3,0) -- (3,-1);
+\draw (3,-1) node[ground]{};
+
+% Loads
+\draw (6,3) -- (8,3) node[right] {คอมพิวเตอร์ + จอ};
+\draw (6,2) -- (8,2) node[right] {ESP32 Power};
+\draw (6,1) -- (8,1) node[right] {ไฟจราจร};
+\draw (6,0) -- (8,0) node[right] {ไม้กั้นรถ};
+
+% Labels
+\node[left] at (0,1.5) {AC 220V};
+
+\end{circuitikz}
+\caption{แผนภาพวงจรไฟฟ้ากำลัง 220V}
+\label{fig:power-circuit}
+\end{figure}
+
+\subsubsection{การเดินสาย RS232}
+
+สาย RS232 ควรใช้สาย Shielded Cable เพื่อป้องกันสัญญาณรบกวน ความยาวไม่ควรเกิน 15 เมตร หากระยะทางเกินควรใช้ RS485 แทน หรือใช้ RS232 to Ethernet Converter
+
+\begin{table}[H]
+\centering
+\caption{การต่อสาย RS232 DB9 Pin}
+\begin{tabularx}{0.9\textwidth}{|c|l|X|}
+\hline
+\textbf{Pin} & \textbf{สัญญาณ} & \textbf{คำอธิบาย} \\ \hline
+1 & DCD & Data Carrier Detect (ไม่ใช้ในระบบนี้) \\ \hline
+2 & RX & Receive Data - รับข้อมูล \\ \hline
+3 & TX & Transmit Data - ส่งข้อมูล \\ \hline
+4 & DTR & Data Terminal Ready (ไม่ใช้) \\ \hline
+5 & GND & Ground - กราวด์ (สำคัญมาก) \\ \hline
+6 & DSR & Data Set Ready (ไม่ใช้) \\ \hline
+7 & RTS & Request to Send (ไม่ใช้) \\ \hline
+8 & CTS & Clear to Send (ไม่ใช้) \\ \hline
+9 & RI & Ring Indicator (ไม่ใช้) \\ \hline
+\end{tabularx}
+\label{tab:rs232-pinout}
+\end{table}
+
+\textbf{หมายเหตุสำคัญ:} ในระบบนี้ใช้เฉพาะ Pin 2 (RX), Pin 3 (TX) และ Pin 5 (GND) เท่านั้น การต่อสายจะเป็นแบบ Cross-over คือ TX ของ Indicator ต่อกับ RX ของ PC และ RX ของ Indicator ต่อกับ TX ของ PC
+
+\subsection{การต่อ Relay Module กับอุปกรณ์ภายนอก}
+
+Relay Module จะทำหน้าที่เป็นสวิตช์อิเล็กทรอนิกส์ควบคุมอุปกรณ์ 220V โดยแต่ละ Relay มีขั้วต่อ 3 ขั้ว คือ COM (Common), NO (Normally Open) และ NC (Normally Close)
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=0.9]
+
+% AC Source
+\draw (0,4) to[american voltage source, l=AC 220V] (0,0);
+\draw (0,0) node[ground]{};
+
+% Relay symbol
+\draw (3,4) to[normal open switch, l=Relay NO] (6,4);
+\draw (3,4) -- (2,4);
+\draw (2,4) -- (2,2) node[ground]{};
+
+% Load
+\draw (6,4) to[lamp, l=ไฟจราจรแดง] (6,0);
+\draw (6,0) node[ground]{};
+
+% Connection labels
+\node[above] at (1.5,4) {L (Live)};
+\node[below] at (1.5,0.2) {N (Neutral)};
+\node[above] at (3,4.3) {COM};
+\node[above] at (4.5,4.3) {NO};
+
+% Control signal
+\draw[dashed, ->, blue] (4.5,2) -- (4.5,3.5);
+\node[below, blue] at (4.5,2) {สัญญาณควบคุม\\จาก ESP32};
+
+\end{circuitikz}
+\caption{การต่อ Relay เพื่อควบคุมไฟจราจร}
+\label{fig:relay-wiring}
+\end{figure}
+
+\textbf{ขั้นตอนการต่อสาย Relay:}
+\begin{enumerate}[leftmargin=*]
+\item ต่อสาย Live (L) จากแหล่งจ่ายไฟ AC 220V เข้าขั้ว COM ของ Relay
+\item ต่อขั้ว NO ของ Relay ไปยังขั้วไฟของอุปกรณ์ (ไฟจราจร/ไม้กั้น)
+\item ต่อสาย Neutral (N) จากแหล่งจ่ายไฟกลับไปยังขั้วอีกด้านของอุปกรณ์
+\item ต่อสายดินทุกอุปกรณ์เข้าระบบกราวด์เดียวกัน
+\end{enumerate}
+
+\textbf{คำเตือนด้านความปลอดภัย:}
+\begin{itemize}[leftmargin=*]
+\item ตัดไฟก่อนทำการเดินสายหรือต่อสายทุกครั้ง
+\item ตรวจสอบขั้วของสายให้ถูกต้องก่อนเปิดไฟ
+\item ห้ามสัมผัสส่วนที่เป็นโลหะขณะที่มีไฟเข้า
+\item ใช้ Cable Gland หรือ Cable Tie ยึดสายให้แน่นหนา
+\item ติดสติกเกอร์ป้ายเตือน "ไฟฟ้าแรงสูง 220V" บริเวณจุดต่อสาย
+\end{itemize}
+
+% ==================== SECTION 4 ====================
+\section{ขั้นตอนการติดตั้งระบบ}
+
+\subsection{เตรียมความพร้อมก่อนติดตั้ง}
+
+\subsubsection{เครื่องมือและอุปกรณ์ที่จำเป็น}
+
+\begin{table}[H]
+\centering
+\caption{รายการเครื่องมือสำหรับการติดตั้ง}
+\begin{tabularx}{\textwidth}{|l|X|c|}
+\hline
+\textbf{เครื่องมือ} & \textbf{ใช้งาน} & \textbf{จำเป็น} \\ \hline
+สว่านไฟฟ้า & เจาะรูติดตั้งเสา/อุปกรณ์ & ✓ \\ \hline
+ชุดไขควง & ขันสกรู/น็อต & ✓ \\ \hline
+คีมย้ำหัวสาย & ย้ำหัวสาย LAN, Serial & ✓ \\ \hline
+คีมปอกสาย & ปอกฉนวนสายไฟ & ✓ \\ \hline
+มัลติมิเตอร์ & วัดแรงดัน/กระแส/ความต่อเนื่อง & ✓ \\ \hline
+เครื่องทดสอบสาย LAN & ทดสอบสาย Ethernet & ✓ \\ \hline
+สายวัดระยะ/ตลับเมตร & วัดระยะติดตั้ง & ✓ \\ \hline
+ระดับน้ำ & ปรับระดับอุปกรณ์ & ✓ \\ \hline
+USB to RS232 Converter & สำรอง (ถ้า PC ไม่มี Serial Port) & แนะนำ \\ \hline
+\end{tabularx}
+\label{tab:tools}
+\end{table}
+
+\subsubsection{รายการตรวจสอบความพร้อม (Checklist)}
+
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบแหล่งจ่ายไฟ AC 220V มีความเสถียร ไม่มีการดรอปแรงดัน
+\item ตรวจสอบพื้นที่ลานชั่งสามารถรองรับน้ำหนักรถบรรทุกได้
+\item วัดระยะทางเดินสายและเตรียมสายให้เพียงพอ เผื่อ 20\%
+\item เตรียมท่อร้อยสาย PVC ขนาดเหมาะสมตามจำนวนสาย
+\item ตรวจสอบว่ามี Internet เพื่อดาวน์โหลดไดรเวอร์และซอฟต์แวร์
+\item เตรียมเอกสาร Manual ของอุปกรณ์ทุกชิ้น
+\end{enumerate}
+
+\subsection{ขั้นตอนที่ 1: ติดตั้งฮาร์ดแวร์}
+
+\subsubsection{การติดตั้งเสากล้องและกล้อง}
+
+\begin{enumerate}[leftmargin=*]
+\item เลือกตำแหน่งเสาให้อยู่ห่างจากลานชั่ง 2-4 เมตร
+\item เจาะฐานเสาและยึดด้วยโบลท์สำหรับคอนกรีต
+\item ติดตั้งเสาเหล็กสูง 3-4 เมตร ตรวจสอบความตั้งตรงด้วยระดับน้ำ
+\item ติดตั้งกล้องที่ปลายเสา ปรับมุมกล้อง 15-30 องศา มุ่งหน้าไปยังตำแหน่งป้ายทะเบียน
+\item เดินสาย USB จากกล้องลงมาผ่านท่อร้อยสายเข้าห้องควบคุม
+\item ป้องกันจุดเชื่อมต่อด้วย Waterproof Box หรือเทปกันน้ำ
+\end{enumerate}
+
+\subsubsection{การติดตั้งไฟจราจร}
+
+\begin{enumerate}[leftmargin=*]
+\item ติดตั้งเสาไฟจราจรทางด้านเข้าและออก สูงประมาณ 3 เมตร
+\item ต่อสายไฟฟ้าจากกล่อง ESP32 ไปยังหลอดไฟแดงและเขียว
+\item ทดสอบการทำงานโดยจ่ายไฟ 220V โดยตรงก่อนต่อกับ Relay
+\item ยึดสายให้แน่นหนาและใช้ Cable Gland กันน้ำ
+\end{enumerate}
+
+\subsubsection{การติดตั้งไม้กั้นรถ}
+
+\begin{enumerate}[leftmargin=*]
+\item ติดตั้งฐานไม้กั้นบนพื้นคอนกรีต ยึดด้วยโบลท์ขนาดใหญ่
+\item ตรวจสอบการทำงานของมอเตอร์และระบบป้องกันการชน
+\item ต่อสายควบคุมจาก Relay เข้ากับจุดควบคุมของไม้กั้น
+\item ปรับระยะเวลาเปิด-ปิดตามความเหมาะสม (3-6 วินาที)
+\item ติดสติกเกอร์เตือน "ระวังไม้กั้น" บริเวณใกล้เคียง
+\end{enumerate}
+
+\subsection{ขั้นตอนที่ 2: เชื่อมต่อเครื่องชั่งกับระบบ}
+
+\subsubsection{การต่อสาย RS232}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8]
+
+% Step by step diagram
+\node[draw, thick, rectangle, fill=blue!20, minimum width=3cm, minimum height=1cm] (ind) at (0,0) {Weight Indicator};
+
+\node[draw, thick, rectangle, fill=gray!20, minimum width=2cm, minimum height=0.8cm] (cable) at (5,0) {RS232 Cable};
+
+\node[draw, thick, rectangle, fill=green!20, minimum width=3cm, minimum height=1cm] (pc) at (10,0) {PC Serial Port};
+
+\draw[->, ultra thick] (ind) -- (cable);
+\draw[->, ultra thick] (cable) -- (pc);
+
+% Pin labels
+\node[below, font=\tiny, align=center] at (0,-0.8) {TX (Pin 2)\\RX (Pin 3)\\GND (Pin 5)};
+
+\node[below, font=\tiny, align=center] at (10,-0.8) {RX (Pin 2)\\TX (Pin 3)\\GND (Pin 5)};
+
+% Cross indication
+\draw[red, thick] (3,0.3) -- (7,0.3);
+\draw[red, thick] (3,-0.3) -- (7,-0.3);
+\node[above, red, font=\small] at (5,0.4) {สลับขา (Cross)};
+
+\end{tikzpicture}
+\caption{การต่อสาย RS232 แบบ Cross-over}
+\label{fig:rs232-cross}
+\end{figure}
+
+\textbf{ขั้นตอนการต่อสาย:}
+\begin{enumerate}[leftmargin=*]
+\item ปิดไฟเครื่องชั่งและคอมพิวเตอร์
+\item เชื่อมต่อสาย RS232 จาก Indicator ไปยัง Serial Port ของ PC
+\item หากใช้ USB to RS232 Converter ให้ต่อที่พอร์ต USB ของ PC
+\item ตรวจสอบความแน่นหนาของหัวต่อ DB9
+\item เปิดไฟเครื่องชั่งก่อน รอ 10 วินาที จึงเปิดคอมพิวเตอร์
+\end{enumerate}
+
+\subsubsection{การตั้งค่า Communication Parameters}
+
+เข้าสู่เมนูการตั้งค่าของ Weight Indicator (ดูจาก Manual แต่ละรุ่น) และตั้งค่าดังนี้:
+
+\begin{table}[H]
+\centering
+\caption{พารามิเตอร์การสื่อสาร RS232 มาตรฐาน}
+\begin{tabularx}{0.8\textwidth}{|l|X|}
+\hline
+\textbf{พารามิเตอร์} & \textbf{ค่าที่แนะนำ} \\ \hline
+Baud Rate & 9600 bps \\ \hline
+Data Bits & 8 bits \\ \hline
+Parity & None \\ \hline
+Stop Bits & 1 bit \\ \hline
+Flow Control & None \\ \hline
+Output Mode & Continuous (ส่งข้อมูลต่อเนื่อง) \\ \hline
+Output Interval & 0.5 - 1 วินาที \\ \hline
+\end{tabularx}
+\label{tab:rs232-params}
+\end{table}
+
+\subsection{ขั้นตอนที่ 3: ติดตั้งและตั้งค่า ESP32}
+
+\subsubsection{การเขียนโปรแกรมลง ESP32}
+
+\begin{enumerate}[leftmargin=*]
+\item ติดตั้ง Arduino IDE หรือ PlatformIO บนคอมพิวเตอร์
+\item ติดตั้ง ESP32 Board Library
+\item เปิดไฟล์โปรแกรม esp32\_relay\_controller.ino
+\item แก้ไข WiFi SSID และ Password ให้ตรงกับเครือข่าย
+\item เชื่อมต่อ ESP32 กับคอมพิวเตอร์ผ่าน USB
+\item เลือก Board: "ESP32 Dev Module"
+\item เลือก Port ที่ถูกต้อง
+\item กดปุ่ม Upload เพื่ออัปโหลดโปรแกรม
+\item รอจนกว่าจะขึ้นข้อความ "Done uploading"
+\item เปิด Serial Monitor เพื่อดู IP Address ที่ได้รับ
+\end{enumerate}
+
+\subsubsection{ตัวอย่างโค้ด ESP32 (ตัวย่อ)}
+
+\begin{lstlisting}[language=C++]
+#include <WiFi.h>
+#include <WebServer.h>
+
+#define RED_LIGHT_PIN 25
+#define GREEN_LIGHT_PIN 26
+#define BARRIER_PIN 27
+
+const char* ssid = "YourWiFiSSID";
+const char* password = "YourPassword";
+
+WebServer server(80);
+
+void setup() {
+  pinMode(RED_LIGHT_PIN, OUTPUT);
+  pinMode(GREEN_LIGHT_PIN, OUTPUT);
+  pinMode(BARRIER_PIN, OUTPUT);
+  
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  
+  server.on("/api/traffic", handleTraffic);
+  server.on("/api/barrier", handleBarrier);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+\end{lstlisting}
+
+\subsection{ขั้นตอนที่ 4: ติดตั้งซอฟต์แวร์บนคอมพิวเตอร์}
+
+\subsubsection{การติดตั้งระบบปฏิบัติการ}
+
+แนะนำให้ใช้ Windows 10 Pro 64-bit หรือ Ubuntu 22.04 LTS สำหรับระบบปฏิบัติการหลัก
+
+\textbf{สำหรับ Windows:}
+\begin{enumerate}[leftmargin=*]
+\item ติดตั้ง Windows 10 Pro แบบ Clean Install
+\item ติดตั้ง Windows Updates ทั้งหมด
+\item ติดตั้งไดรเวอร์สำหรับอุปกรณ์ทั้งหมด (Camera, Serial Port, Printer)
+\item ติดตั้ง Visual C++ Redistributable (ทุกเวอร์ชัน 2015-2022)
+\item ปิด Windows Defender Real-time Protection (อาจขัดขวงการทำงาน)
+\item ตั้งค่า Power Plan เป็น High Performance
+\item ปิดการ Sleep และ Hibernate
+\end{enumerate}
+
+\subsubsection{การติดตั้งโปรแกรมระบบลานชั่ง}
+
+\begin{enumerate}[leftmargin=*]
+\item ดาวน์โหลดไฟล์ติดตั้ง SugarcaneWeighbridge\_Setup.exe
+\item คลิกขวาที่ไฟล์ เลือก "Run as Administrator"
+\item ทำตามขั้นตอนการติดตั้งในหน้าจอ Wizard
+\item เลือกโฟลเดอร์ติดตั้ง (แนะนำ: C:\Program Files\SugarcaneWeighbridge)
+\item รอให้การติดตั้งเสร็จสมบูรณ์ (ประมาณ 5-10 นาที)
+\item ตรวจสอบว่ามีไอคอนโปรแกรมปรากฏบน Desktop
+\item เปิดโปรแกรมครั้งแรกเพื่อตรวจสอบการทำงาน
+\end{enumerate}
+
+\subsubsection{การติดตั้งไดรเวอร์อุปกรณ์}
+
+\textbf{ไดรเวอร์กล้อง USB:}
+\begin{enumerate}[leftmargin=*]
+\item เชื่อมต่อกล้อง USB กับคอมพิวเตอร์
+\item ระบบ Windows จะพยายามติดตั้งไดรเวอร์อัตโนมัติ
+\item หากไม่สำเร็จ ให้ดาวน์โหลดไดรเวอร์จากเว็บไซต์ผู้ผลิตกล้อง
+\item ตรวจสอบใน Device Manager ว่ากล้องถูกตรวจจับแล้ว
+\end{enumerate}
+
+\textbf{ไดรเวอร์ Serial Port (USB to RS232):}
+\begin{enumerate}[leftmargin=*]
+\item เชื่อมต่อ USB to RS232 Converter กับคอมพิวเตอร์
+\item ติดตั้งไดรเวอร์ที่มาพร้อมกับอุปกรณ์ (มักเป็น CH340 หรือ FTDI)
+\item ตรวจสอบใน Device Manager ว่า COM Port ปรากฏ (เช่น COM3, COM4)
+\item บันทึกหมายเลข COM Port ไว้สำหรับการตั้งค่าโปรแกรม
+\end{enumerate}
+
+\textbf{ไดรเวอร์เครื่องพิมพ์:}
+\begin{enumerate}[leftmargin=*]
+\item เชื่อมต่อเครื่องพิมพ์กับคอมพิวเตอร์ผ่าน USB
+\item ติดตั้งไดรเวอร์เครื่องพิมพ์จากแผ่น CD หรือดาวน์โหลดจากเว็บไซต์ผู้ผลิต
+\item ทดสอบการพิมพ์ด้วย Notepad หรือ Word
+\item ตั้งค่าเครื่องพิมพ์เป็น Default Printer
+\end{enumerate}
+
+% ==================== SECTION 5 ====================
+\section{การตั้งค่าและทดสอบระบบ}
+
+\subsection{การตั้งค่าโปรแกรมระบบลานชั่ง}
+
+\subsubsection{การตั้งค่าการเชื่อมต่อเครื่องชั่ง}
+
+\begin{enumerate}[leftmargin=*]
+\item เปิดโปรแกรมระบบลานชั่ง
+\item ไปที่เมนู "Settings" $\rightarrow$ "Scale Connection"
+\item เลือก COM Port ที่ถูกต้อง (ตรวจสอบจาก Device Manager)
+\item ตั้งค่าพารามิเตอร์การสื่อสารให้ตรงกับ Weight Indicator:
+\begin{itemize}[leftmargin=*]
+\item Baud Rate: 9600
+\item Data Bits: 8
+\item Parity: None
+\item Stop Bits: 1
+\end{itemize}
+\item คลิกปุ่ม "Test Connection" เพื่อทดสอบการเชื่อมต่อ
+\item หากสำเร็จ จะเห็นข้อมูลน้ำหนักแสดงบนหน้าจอ
+\end{enumerate}
+
+\subsubsection{การตั้งค่ากล้องและ OCR}
+
+\begin{enumerate}[leftmargin=*]
+\item ไปที่เมนู "Settings" $\rightarrow$ "Camera Settings"
+\item เลือกกล้องที่ต้องการใช้ (หากมีหลายกล้อง)
+\item ตั้งค่าความละเอียดภาพ: 1280x720 หรือสูงกว่า
+\item ปรับความสว่างและคอนทราสต์ให้เหมาะสมกับสภาพแสง
+\item ไปที่เมนู "OCR Settings"
+\item เลือกภาษา: "Thai" สำหรับป้ายทะเบียนไทย
+\item ตั้งค่า Region of Interest (ROI) ให้ครอบคลุมตำแหน่งป้ายทะเบียน
+\item ทดสอบการจับภาพและ OCR ด้วยปุ่ม "Test Capture"
+\end{enumerate}
+
+\subsubsection{การตั้งค่า ESP32 และ Relay}
+
+\begin{enumerate}[leftmargin=*]
+\item ไปที่เมนู "Settings" $\rightarrow$ "Device Control"
+\item ใส่ IP Address ของ ESP32 (ตรวจสอบจาก Serial Monitor)
+\item ตั้งค่า Port: 80 (HTTP)
+\item ทดสอบการเชื่อมต่อด้วยปุ่ม "Test Connection"
+\item ตั้งค่าการแมป Relay:
+\begin{itemize}[leftmargin=*]
+\item Relay 1: ไฟจราจรสีแดง
+\item Relay 2: ไฟจราจรสีเขียว
+\item Relay 3: ไม้กั้นรถ
+\item Relay 4: สำรอง
+\end{itemize}
+\item ทดสอบการควบคุมแต่ละ Relay ด้วยปุ่มทดสอบ
+\end{enumerate}
+
+\subsubsection{การตั้งค่าฐานข้อมูล}
+
+\begin{enumerate}[leftmargin=*]
+\item ไปที่เมนู "Settings" $\rightarrow$ "Database"
+\item ตรวจสอบว่าไฟล์ฐานข้อมูลถูกสร้างแล้ว (weighbridge.db)
+\item หากต้องการเชื่อมต่อ Cloud Server:
+\begin{itemize}[leftmargin=*]
+\item ใส่ URL ของ Cloud Server
+\item ใส่ Username และ Password
+\item ทดสอบการเชื่อมต่อ
+\item ตั้งค่า Auto Sync: เปิดใช้งาน
+\end{itemize}
+\item ตั้งค่าการสำรองข้อมูลอัตโนมัติ: ทุกวันเวลา 23:00
+\end{enumerate}
+
+\subsection{การทดสอบระบบ}
+
+\subsubsection{รายการทดสอบก่อนใช้งานจริง}
+
+\begin{table}[H]
+\centering
+\caption{รายการทดสอบระบบ}
+\begin{tabularx}{\textwidth}{|l|X|c|}
+\hline
+\textbf{รายการทดสอบ} & \textbf{วิธีการทดสอบ} & \textbf{ผลที่คาดหวัง} \\ \hline
+เครื่องชั่ง & วางน้ำหนักทดสอบบนเครื่องชั่ง & แสดงน้ำหนักบนหน้าจอ \\ \hline
+กล้อง & กดปุ่ม Capture & จับภาพและแสดงผลบนหน้าจอ \\ \hline
+OCR & จับภาพป้ายทะเบียนทดสอบ & อ่านตัวอักษรได้ถูกต้อง \\ \hline
+ไฟจราจร & สั่งเปิด-ปิดผ่านโปรแกรม & ไฟเปลี่ยนสีตามคำสั่ง \\ \hline
+ไม้กั้นรถ & สั่งเปิด-ปิดผ่านโปรแกรม & ไม้กั้นทำงานตามคำสั่ง \\ \hline
+เครื่องพิมพ์ & สั่งพิมพ์ใบชั่งทดสอบ & พิมพ์ใบชั่งสำเร็จ \\ \hline
+ฐานข้อมูล & ตรวจสอบบันทึกข้อมูล & ข้อมูลถูกบันทึกครบถ้วน \\ \hline
+\end{tabularx}
+\label{tab:test-checklist}
+\end{table}
+
+\subsubsection{การทดสอบแบบ End-to-End}
+
+\begin{enumerate}[leftmargin=*]
+\item จำลองการทำงานจริง:
+\begin{enumerate}[leftmargin=*]
+\item วางน้ำหนักทดสอบบนเครื่องชั่ง
+\item รอให้ระบบตรวจจับน้ำหนักคงที่
+\item ระบบควรจับภาพป้ายทะเบียนอัตโนมัติ
+\item ตรวจสอบว่า OCR อ่านป้ายทะเบียนได้ถูกต้อง
+\item ยืนยันข้อมูลบนหน้าจอ
+\item ตรวจสอบว่าใบชั่งถูกพิมพ์ออกมา
+\item ตรวจสอบว่าไฟจราจรเปลี่ยนเป็นสีเขียว
+\item ตรวจสอบว่าไม้กั้นเปิดขึ้น
+\end{enumerate}
+\item ตรวจสอบข้อมูลในฐานข้อมูลว่าถูกบันทึกครบถ้วน
+\item ทดสอบหลายรอบเพื่อความมั่นใจ
+\end{enumerate}
+
+% ==================== SECTION 6 ====================
+\section{การแก้ไขปัญหาเบื้องต้น}
+
+\subsection{ปัญหาการเชื่อมต่อเครื่องชั่ง}
+
+\subsubsection{ไม่สามารถอ่านข้อมูลน้ำหนักได้}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item COM Port ไม่ถูกต้อง
+\item พารามิเตอร์การสื่อสารไม่ตรงกัน
+\item สาย RS232 หลวมหรือเสียหาย
+\item Weight Indicator ไม่ได้เปิดใช้งาน Serial Output
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบ COM Port ใน Device Manager
+\item ตรวจสอบการตั้งค่า Baud Rate, Data Bits, Parity, Stop Bits
+\item ตรวจสอบความแน่นของหัวต่อ DB9
+\item ใช้ Serial Monitor (เช่น PuTTY) ทดสอบการรับข้อมูลโดยตรง
+\item ตรวจสอบการตั้งค่า Serial Output ใน Weight Indicator
+\item ทดสอบด้วยสาย RS232 อื่น
+\end{enumerate}
+
+\subsubsection{ข้อมูลน้ำหนักไม่ถูกต้อง}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item โปรโตคอลการส่งข้อมูลไม่ตรงกัน
+\item การ Parse ข้อมูลผิดพลาด
+\item น้ำหนักไม่คงที่ (ยังไม่ Stable)
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบรูปแบบข้อมูลที่ส่งมาจาก Indicator
+\item ปรับการตั้งค่า Protocol ในโปรแกรมให้ตรงกัน
+\item เพิ่มเวลา Stable Delay ให้มากขึ้น
+\item ตรวจสอบว่าเครื่องชั่งได้รับการสอบเทียบแล้ว
+\end{enumerate}
+
+\subsection{ปัญหากล้องและ OCR}
+
+\subsubsection{กล้องไม่ทำงาน}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item ไดรเวอร์กล้องไม่ถูกติดตั้ง
+\item กล้องถูกใช้งานโดยโปรแกรมอื่น
+\item สาย USB หลวมหรือเสียหาย
+\item กล้องเสียหาย
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบใน Device Manager ว่ากล้องถูกตรวจจับ
+\item ปิดโปรแกรมอื่นที่อาจใช้กล้องอยู่
+\item ตรวจสอบสาย USB และลองเปลี่ยนพอร์ต USB
+\item ลองใช้กล้องกับโปรแกรมอื่น (เช่น Camera App)
+\item ติดตั้งไดรเวอร์กล้องใหม่
+\end{enumerate}
+
+\subsubsection{OCR อ่านป้ายทะเบียนไม่ถูกต้อง}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item ภาพไม่ชัดเจน (เบลอ, แสงไม่พอ)
+\item มุมกล้องไม่เหมาะสม
+\item ป้ายทะเบียนสกปรกหรือเสียหาย
+\item ROI (Region of Interest) ไม่ครอบคลุมป้ายทะเบียน
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ปรับมุมกล้องให้เหมาะสม (15-30 องศา)
+\item เพิ่มแสงสว่างบริเวณป้ายทะเบียน
+\item ทำความสะอาดป้ายทะเบียน
+\item ปรับ ROI ให้ครอบคลุมป้ายทะเบียนทั้งหมด
+\item ปรับความสว่างและคอนทราสต์ของภาพ
+\item ทดสอบด้วยป้ายทะเบียนที่ชัดเจนก่อน
+\end{enumerate}
+
+\subsection{ปัญหา ESP32 และ Relay}
+
+\subsubsection{ไม่สามารถเชื่อมต่อ ESP32 ได้}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item IP Address ไม่ถูกต้อง
+\item ESP32 ไม่ได้เชื่อมต่อ WiFi
+\item Firewall บล็อกการเชื่อมต่อ
+\item ESP32 ไม่ได้เปิด Web Server
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบ IP Address ของ ESP32 จาก Serial Monitor
+\item ตรวจสอบว่า ESP32 เชื่อมต่อ WiFi แล้ว (LED สถานะ)
+\item Ping IP Address ของ ESP32 จาก Command Prompt
+\item ตรวจสอบ Firewall Settings
+\item เปิดเบราว์เซอร์และเข้า http://[ESP32-IP] เพื่อทดสอบ
+\item ตรวจสอบว่าโปรแกรม ESP32 ถูกอัปโหลดสำเร็จ
+\end{enumerate}
+
+\subsubsection{Relay ไม่ทำงาน}
+
+\textbf{สาเหตุที่เป็นไปได้:}
+\begin{itemize}[leftmargin=*]
+\item สายควบคุมหลวม
+\item Relay Module เสียหาย
+\item ไฟจ่าย ESP32 ไม่เพียงพอ
+\item GPIO Pin ไม่ถูกต้อง
+\end{itemize}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบการต่อสาย GPIO กับ Relay Module
+\item ทดสอบ Relay ด้วยการส่งคำสั่งผ่าน Serial Monitor
+\item ตรวจสอบไฟจ่าย ESP32 (ควรเป็น 5V)
+\item ตรวจสอบว่า GPIO Pin ในโค้ดตรงกับการต่อสายจริง
+\item ทดสอบ Relay แต่ละช่องด้วยมัลติมิเตอร์
+\end{enumerate}
+
+\subsection{ปัญหาอื่นๆ}
+
+\subsubsection{โปรแกรมค้างหรือทำงานช้า}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบ CPU และ RAM Usage ใน Task Manager
+\item ปิดโปรแกรมอื่นที่ไม่จำเป็น
+\item ตรวจสอบว่ามีไวรัสหรือมัลแวร์
+\item อัปเดตโปรแกรมเป็นเวอร์ชันล่าสุด
+\item ตรวจสอบพื้นที่ว่างในฮาร์ดดิสก์ (ควรเหลืออย่างน้อย 10\%)
+\item Restart คอมพิวเตอร์
+\end{enumerate}
+
+\subsubsection{ข้อมูลไม่ถูกบันทึกลงฐานข้อมูล}
+
+\textbf{วิธีแก้ไข:}
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบว่าไฟล์ฐานข้อมูลมีอยู่และสามารถเขียนได้
+\item ตรวจสอบสิทธิ์การเข้าถึงโฟลเดอร์ฐานข้อมูล
+\item ตรวจสอบ Log File เพื่อดูข้อผิดพลาด
+\item ทดสอบการเชื่อมต่อฐานข้อมูล
+\item สำรองข้อมูลและสร้างฐานข้อมูลใหม่หากจำเป็น
+\end{enumerate}
+
+% ==================== SECTION 7 ====================
+\section{การบำรุงรักษา}
+
+\subsection{การบำรุงรักษาประจำวัน}
+
+\subsubsection{รายการตรวจสอบประจำวัน}
+
+\begin{enumerate}[leftmargin=*]
+\item ตรวจสอบการทำงานของเครื่องชั่ง (ทดสอบด้วยน้ำหนักมาตรฐาน)
+\item ตรวจสอบความชัดเจนของกล้องและทำความสะอาดเลนส์
+\item ทดสอบการทำงานของไฟจราจรและไม้กั้นรถ
+\item ตรวจสอบการพิมพ์ใบชั่ง (ทดสอบพิมพ์)
+\item ตรวจสอบการบันทึกข้อมูลในฐานข้อมูล
+\item ตรวจสอบพื้นที่ว่างในฮาร์ดดิสก์
+\item ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต (หากใช้ Cloud Sync)
+\end{enumerate}
+
+\subsection{การบำรุงรักษาประจำสัปดาห์}
+
+\subsubsection{รายการตรวจสอบประจำสัปดาห์}
+
+\begin{enumerate}[leftmargin=*]
+\item ทำความสะอาดคอมพิวเตอร์และจอภาพ
+\item ตรวจสอบและทำความสะอาดเครื่องพิมพ์
+\item ตรวจสอบสายไฟและสายสัญญาณว่ามีการชำรุดหรือไม่
+\item สำรองข้อมูลฐานข้อมูล
+\item ตรวจสอบ Log Files และลบไฟล์เก่าที่ไม่จำเป็น
+\item ตรวจสอบการอัปเดตระบบและโปรแกรม
+\end{enumerate}
+
+\subsection{การบำรุงรักษาประจำเดือน}
+
+\subsubsection{รายการตรวจสอบประจำเดือน}
+
+\begin{enumerate}[leftmargin=*]
+\item ทำความสะอาดเครื่องชั่งและตรวจสอบความแม่นยำ
+\item ตรวจสอบและทำความสะอาดกล้องทั้งหมด
+\item ตรวจสอบการทำงานของ ESP32 และ Relay Module
+\item ตรวจสอบระบบไฟฟ้าและ Circuit Breaker
+\item ทดสอบระบบสำรองข้อมูล (Backup)
+\item ตรวจสอบและทำความสะอาดระบบระบายความร้อนของคอมพิวเตอร์
+\item ตรวจสอบการเชื่อมต่อ Cloud Server และทดสอบการซิงค์ข้อมูล
+\end{enumerate}
+
+\subsection{การสำรองข้อมูล}
+
+\subsubsection{การตั้งค่าการสำรองข้อมูลอัตโนมัติ}
+
+\begin{enumerate}[leftmargin=*]
+\item ไปที่เมนู "Settings" $\rightarrow$ "Backup"
+\item เปิดใช้งาน Auto Backup
+\item ตั้งค่าความถี่: รายวัน, รายสัปดาห์, หรือรายเดือน
+\item เลือกเวลาในการสำรองข้อมูล (แนะนำ: หลังเที่ยงคืน)
+\item เลือกตำแหน่งเก็บไฟล์สำรอง (แนะนำ: External Hard Drive หรือ Network Drive)
+\item ตั้งค่าจำนวนไฟล์สำรองที่เก็บไว้ (แนะนำ: 30 วัน)
+\end{enumerate}
+
+\subsubsection{การสำรองข้อมูลด้วยตนเอง}
+
+\begin{enumerate}[leftmargin=*]
+\item ไปที่เมนู "File" $\rightarrow$ "Backup Database"
+\item เลือกตำแหน่งเก็บไฟล์สำรอง
+\item ตั้งชื่อไฟล์ (แนะนำ: weighbridge\_backup\_YYYYMMDD.db)
+\item คลิกปุ่ม "Backup"
+\item รอให้การสำรองข้อมูลเสร็จสมบูรณ์
+\item ตรวจสอบว่าไฟล์สำรองถูกสร้างแล้ว
+\end{enumerate}
+
+\subsection{การอัปเดตระบบ}
+
+\subsubsection{การอัปเดตโปรแกรม}
+
+\begin{enumerate}[leftmargin=*]
+\item สำรองข้อมูลฐานข้อมูลก่อนอัปเดตเสมอ
+\item ดาวน์โหลดไฟล์อัปเดตล่าสุดจากเว็บไซต์ผู้พัฒนา
+\item ปิดโปรแกรมระบบลานชั่ง
+\item รันไฟล์อัปเดต (Update.exe)
+\item ทำตามขั้นตอนในหน้าจอ Wizard
+\item เปิดโปรแกรมใหม่และตรวจสอบเวอร์ชัน
+\item ทดสอบการทำงานของระบบหลังอัปเดต
+\end{enumerate}
+
+\subsubsection{การอัปเดต ESP32 Firmware}
+
+\begin{enumerate}[leftmargin=*]
+\item ดาวน์โหลดไฟล์ Firmware ล่าสุด
+\item เปิด Arduino IDE หรือ PlatformIO
+\item เปิดไฟล์โปรแกรม ESP32
+\item อัปเดตโค้ดตามเวอร์ชันใหม่
+\item อัปโหลด Firmware ใหม่ลง ESP32
+\item ทดสอบการทำงานของ ESP32
+\end{enumerate}
+
+% ==================== APPENDICES ====================
+\appendix
+\section{ตารางอ้างอิง}
+
+\subsection{ตารางการแปลงหน่วย}
+
+\begin{table}[H]
+\centering
+\caption{การแปลงหน่วยน้ำหนัก}
+\begin{tabularx}{0.8\textwidth}{|l|X|X|}
+\hline
+\textbf{หน่วย} & \textbf{กิโลกรัม (kg)} & \textbf{ตัน (ton)} \\ \hline
+1 กิโลกรัม & 1.0 & 0.001 \\ \hline
+1 ตัน & 1000.0 & 1.0 \\ \hline
+1 ปอนด์ (lb) & 0.453592 & 0.000454 \\ \hline
+\end{tabularx}
+\label{tab:unit-conversion}
+\end{table}
+
+\subsection{ตารางสัญลักษณ์และคำย่อ}
+
+\begin{table}[H]
+\centering
+\caption{สัญลักษณ์และคำย่อที่ใช้ในเอกสาร}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{สัญลักษณ์/คำย่อ} & \textbf{ความหมาย} \\ \hline
+RS232 & Recommended Standard 232 (โปรโตคอลการสื่อสารแบบอนุกรม) \\ \hline
+RS485 & Recommended Standard 485 (โปรโตคอลการสื่อสารแบบอนุกรม) \\ \hline
+OCR & Optical Character Recognition (การจดจำตัวอักษรด้วยภาพ) \\ \hline
+ESP32 & Espressif Systems 32-bit Microcontroller \\ \hline
+GPIO & General Purpose Input/Output (พอร์ตอินพุต/เอาต์พุตทั่วไป) \\ \hline
+ROI & Region of Interest (พื้นที่สนใจในภาพ) \\ \hline
+UPS & Uninterruptible Power Supply (เครื่องสำรองไฟฟ้า) \\ \hline
+HDR & High Dynamic Range (ช่วงไดนามิกสูง) \\ \hline
+\end{tabularx}
+\label{tab:abbreviations}
+\end{table}
+
+\section{รายการติดต่อและสนับสนุน}
+
+\subsection{ข้อมูลติดต่อฝ่ายเทคนิค}
+
+\begin{table}[H]
+\centering
+\caption{ข้อมูลติดต่อฝ่ายสนับสนุน}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{ฝ่าย} & \textbf{ข้อมูลติดต่อ} \\ \hline
+ฝ่ายเทคนิค & โทร: 02-XXX-XXXX \\ \hline
+Email & support@company.com \\ \hline
+เว็บไซต์ & www.company.com/support \\ \hline
+เวลาทำการ & จันทร์-ศุกร์ 08:00-17:00 น. \\ \hline
+ฉุกเฉิน & โทร: 02-XXX-XXXX (24 ชั่วโมง) \\ \hline
+\end{tabularx}
+\label{tab:contact}
+\end{table}
+
+\section{เอกสารอ้างอิง}
+
+\begin{enumerate}[leftmargin=*]
+\item คู่มือการใช้งาน Weight Indicator (ตามรุ่นที่ใช้)
+\item คู่มือการใช้งานกล้อง USB (ตามรุ่นที่ใช้)
+\item ESP32 Development Board Datasheet
+\item RS232 Communication Protocol Standard
+\item Thai License Plate Recognition Guidelines
+\end{enumerate}
+
+\section{บันทึกการแก้ไขเอกสาร}
+
+\begin{table}[H]
+\centering
+\caption{ประวัติการแก้ไขเอกสาร}
+\begin{tabularx}{\textwidth}{|c|l|X|}
+\hline
+\textbf{เวอร์ชัน} & \textbf{วันที่} & \textbf{รายละเอียดการแก้ไข} \\ \hline
+1.0 & \today & เอกสารฉบับแรก - คู่มือเทคนิคสำหรับช่างติดตั้ง \\ \hline
+\end{tabularx}
+\label{tab:revision}
+\end{table}
+
+\end{document}

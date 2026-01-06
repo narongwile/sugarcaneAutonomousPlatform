@@ -1,0 +1,12 @@
+# Additional requirements for building Windows executable
+# Install these before building: pip install -r requirements_build.txt
+
+# Build tools
+pyinstaller>=5.13.0
+
+# Optional: For creating installer
+# nsis  # Install NSIS separately from https://nsis.sourceforge.io/
+
+# All regular requirements
+-r requirements.txt
+

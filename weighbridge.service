@@ -1,0 +1,42 @@
+[Unit]
+Description=Sugarcane Weighbridge System
+Documentation=https://github.com/example/sugarcane-weighbridge
+After=network.target weight_server.service
+Wants=network-online.target
+Requires=weight_server.service
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/home/admin/sugarcaneAutonomousPlatform
+ExecStart=/usr/bin/python3 /home/admin/sugarcaneAutonomousPlatform/main.py
+
+# Environment
+Environment="PYTHONPATH=/home/admin/sugarcaneAutonomousPlatform"
+Environment="PYTHONUNBUFFERED=1"
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+# Hardware permissions
+SupplementaryGroups=dialout gpio video
+
+# Restart policy - restart if crashes
+Restart=always
+RestartSec=5
+
+# Startup delay
+ExecStartPre=/bin/sleep 3
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Resource limits
+TimeoutStartSec=60
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

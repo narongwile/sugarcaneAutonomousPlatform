@@ -1,0 +1,20 @@
+[Unit]
+Description=Weight Reader Server (Port 8001)
+After=network.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/home/admin/sugarcaneAutonomousPlatform
+ExecStart=/usr/bin/python3 /home/admin/sugarcaneAutonomousPlatform/weight_server.py
+Environment="PYTHONUNBUFFERED=1"
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=3
+ExecStartPre=/bin/sleep 2
+SupplementaryGroups=dialout
+
+[Install]
+WantedBy=multi-user.target

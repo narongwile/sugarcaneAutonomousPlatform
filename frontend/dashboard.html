@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ระบบลานชั่งอ้อย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(22, 33, 62, 0.95);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #667eea;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar-brand h1 {
+            font-size: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #aaa;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-link.weighing {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, transparent 100%);
+            border-radius: 0 0 0 100%;
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .stat-card.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .stat-card.highlight .stat-value {
+            color: white;
+        }
+
+        .stat-card.highlight .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .chart-period {
+            display: flex;
+            gap: 5px;
+        }
+
+        .period-btn {
+            padding: 5px 12px;
+            border: 1px solid #667eea;
+            background: transparent;
+            color: #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .period-btn:hover,
+        .period-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Recent Table */
+        .table-card {
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table th {
+            color: #888;
+            font-weight: 500;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .data-table tr:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .status-weighing {
+            background: rgba(0, 188, 212, 0.2);
+            color: #00bcd4;
+        }
+
+        .status-printed {
+            background: rgba(156, 39, 176, 0.2);
+            color: #ce93d8;
+        }
+
+        /* Top Farmers */
+        .farmers-list {
+            list-style: none;
+        }
+
+        .farmer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .farmer-item:last-child {
+            border-bottom: none;
+        }
+
+        .farmer-rank {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 15px;
+        }
+
+        .farmer-info {
+            flex: 1;
+        }
+
+        .farmer-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .farmer-records {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .farmer-weight {
+            text-align: right;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.3);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span style="font-size: 32px;">🏭</span>
+            <h1>อิศราฟาร์ม Dashboard</h1>
+        </div>
+        <div class="navbar-nav">
+            <a href="#/" class="nav-link active" id="navDashboard">📊 Dashboard</a>
+            <a href="#/reports" class="nav-link" id="navReports">📋 รายงาน</a>
+            <a href="#/farmers" class="nav-link" id="navFarmers">👥 ชาวไร่</a>
+            <a href="javascript:void(0)" class="nav-link" id="navPrices" onclick="showPriceModal()">💰 ตั้งราคา</a>
+            <a href="/index.html" class="nav-link weighing">⚖️ หน้าชั่ง</a>
+            <span style="color: #888; margin-left: 20px; display: flex; align-items: center; gap: 10px;">
+                👤 <span id="usernameDisplay">itsara</span>
+                <button onclick="logout()"
+                    style="background: rgba(255,75,75,0.2); border: 1px solid #ff4b4b; color: #ff6b6b; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px;">
+                    🚪 ออกจากระบบ
+                </button>
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container" id="mainContent">
+        <!-- Dashboard View (default) -->
+        <div id="dashboardView">
+            <!-- Stats Cards -->
+            <section class="stats-grid" id="statsCards">
+                <div class="stat-card highlight">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="todayRecords">-</div>
+                    <div class="stat-label">รายการวันนี้</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-value" id="todayWeight">-</div>
+                    <div class="stat-label">น้ำหนักรวม (กก.)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="todayFarmers">-</div>
+                    <div class="stat-label">ชาวไร่วันนี้</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-value" id="pendingCount">-</div>
+                    <div class="stat-label">รอชั่งออก</div>
+                </div>
+            </section>
+
+            <!-- Charts -->
+            <section class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">📈 แนวโน้ม 7 วัน</h3>
+                        <div class="chart-period">
+                            <button class="period-btn active" data-days="7">7 วัน</button>
+                            <button class="period-btn" data-days="14">14 วัน</button>
+                            <button class="period-btn" data-days="30">30 วัน</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">🏆 Top 5 ชาวไร่</h3>
+                    </div>
+                    <ul class="farmers-list" id="topFarmersList">
+                        <li class="loading">
+                            <div class="spinner"></div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">📊 ปริมาณตามชั่วโมง (วันนี้)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">📊 สถานะรายการ</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Table -->
+            <section class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">📋 รายการล่าสุด</h3>
+                    <div>
+                        <button class="btn btn-outline" onclick="refreshData()">🔄 รีเฟรช</button>
+                        <a href="/api/reports/export/csv?report_type=daily&report_date=" class="btn btn-primary"
+                            id="exportBtn">📥 Export CSV</a>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>เลขที่</th>
+                            <th>ทะเบียน</th>
+                            <th>ชาวไร่</th>
+                            <th>น้ำหนัก (กก.)</th>
+                            <th>สถานะ</th>
+                            <th>เวลา</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTableBody">
+                        <tr>
+                            <td colspan="6" class="loading">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Reports View -->
+        <div id="reportsView" style="display: none;">
+            <h2 style="margin-bottom: 20px;">📋 รายงาน</h2>
+
+            <!-- Report Filters -->
+            <div class="chart-card" style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+                    <div>
+                        <label
+                            style="display: block; color: #888; margin-bottom: 5px; font-size: 12px;">ประเภทรายงาน</label>
+                        <select id="reportType"
+                            style="padding: 10px 15px; border-radius: 8px; border: 1px solid #667eea; background: #16213e; color: white; min-width: 150px;">
+                            <option value="daily">รายวัน</option>
+                            <option value="monthly">รายเดือน</option>
+                            <option value="farmer">รายชาวไร่</option>
+                        </select>
+                    </div>
+                    <div id="dateFilter">
+                        <label style="display: block; color: #888; margin-bottom: 5px; font-size: 12px;">วันที่</label>
+                        <input type="date" id="reportDate"
+                            style="padding: 10px 15px; border-radius: 8px; border: 1px solid #667eea; background: #16213e; color: white;">
+                    </div>
+                    <div id="monthFilter" style="display: none;">
+                        <label style="display: block; color: #888; margin-bottom: 5px; font-size: 12px;">เดือน</label>
+                        <input type="month" id="reportMonth"
+                            style="padding: 10px 15px; border-radius: 8px; border: 1px solid #667eea; background: #16213e; color: white;">
+                    </div>
+                    <button class="btn btn-primary" onclick="loadReport()">🔍 ดูรายงาน</button>
+                    <a href="#" id="reportExportBtn" class="btn btn-outline">📥 Export CSV</a>
+                </div>
+            </div>
+
+            <!-- Report Summary -->
+            <div class="stats-grid" id="reportSummary" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="reportRecords">-</div>
+                    <div class="stat-label">จำนวนรายการ</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-value" id="reportWeight">-</div>
+                    <div class="stat-label">น้ำหนักรวม (กก.)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="reportMoney">-</div>
+                    <div class="stat-label">มูลค่ารวม (บาท)</div>
+                </div>
+            </div>
+
+            <!-- Report Table -->
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>เลขที่</th>
+                            <th>วันที่</th>
+                            <th>ทะเบียน</th>
+                            <th>ชาวไร่</th>
+                            <th>น้ำหนักเข้า</th>
+                            <th>น้ำหนักออก</th>
+                            <th>น้ำหนักสุทธิ</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: #888; padding: 40px;">เลือกวันที่แล้วกด
+                                "ดูรายงาน"</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Farmers View -->
+        <div id="farmersView" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>👥 จัดการชาวไร่</h2>
+                <button class="btn btn-primary" onclick="showAddFarmerModal()">➕ เพิ่มชาวไร่</button>
+            </div>
+
+            <!-- Search -->
+            <div class="chart-card" style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <input type="text" id="farmerSearch" placeholder="🔍 ค้นหาชื่อ, ทะเบียนรถ, เบอร์โทร..."
+                        style="flex: 1; padding: 12px 20px; border-radius: 8px; border: 1px solid #667eea; background: #16213e; color: white; font-size: 16px;">
+                    <button class="btn btn-primary" onclick="searchFarmers()">ค้นหา</button>
+                </div>
+            </div>
+
+            <!-- Farmers Stats -->
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="totalFarmers">-</div>
+                    <div class="stat-label">ชาวไร่ทั้งหมด</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-value" id="totalVehicles">-</div>
+                    <div class="stat-label">ทะเบียนรถ</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="activeFarmers">-</div>
+                    <div class="stat-label">ใช้งานเดือนนี้</div>
+                </div>
+            </div>
+
+            <!-- Farmers Table -->
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>รหัส</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>ทะเบียนรถ</th>
+                            <th>เบอร์โทร</th>
+                            <th>รายการ (เดือนนี้)</th>
+                            <th>น้ำหนักรวม</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="farmersTableBody">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🏭 อิศราฟาร์ม - ระบบลานชั่งอ้อยอัตโนมัติ | อัพเดทล่าสุด: <span id="lastUpdate">-</span></p>
+    </footer>
+
+    <!-- Price Settings Modal -->
+    <div id="priceModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+        <div
+            style="background: #16213e; border-radius: 15px; padding: 30px; max-width: 500px; width: 90%; border: 2px solid #667eea;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="margin: 0; color: #fff;">💰 ตั้งราคารับซื้ออ้อย</h2>
+                <button onclick="closePriceModal()"
+                    style="background: none; border: none; color: #888; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+
+            <div id="pricesList" style="margin-bottom: 25px;">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <button onclick="closePriceModal()" class="btn btn-outline">ยกเลิก</button>
+                <button onclick="savePrices()" class="btn btn-primary">💾 บันทึกราคา</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // CHART INSTANCES
+        // =========================================
+        let dailyChart = null;
+        let hourlyChart = null;
+        let statusChart = null;
+
+        // =========================================
+        // API FUNCTIONS
+        // =========================================
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/dashboard/stats');
+                const data = await res.json();
+
+                document.getElementById('todayRecords').textContent = data.today?.records || 0;
+                document.getElementById('todayWeight').textContent =
+                    (data.today?.weight_kg || 0).toLocaleString();
+                document.getElementById('todayFarmers').textContent = data.today?.farmers || 0;
+                document.getElementById('pendingCount').textContent = data.today?.pending || 0;
+
+                document.getElementById('lastUpdate').textContent =
+                    new Date().toLocaleTimeString('th-TH');
+            } catch (e) {
+                console.error('Stats error:', e);
+            }
+        }
+
+        async function fetchDailyChart(days = 7) {
+            try {
+                const res = await fetch(`/api/dashboard/charts/daily?days=${days}`);
+                const data = await res.json();
+
+                const ctx = document.getElementById('dailyChart').getContext('2d');
+
+                if (dailyChart) {
+                    dailyChart.destroy();
+                }
+
+                dailyChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels.map(d => {
+                            const date = new Date(d);
+                            return `${date.getDate()}/${date.getMonth() + 1}`;
+                        }),
+                        datasets: [{
+                            label: 'น้ำหนัก (กก.)',
+                            data: data.weights,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#667eea',
+                            pointRadius: 5,
+                            pointHoverRadius: 8
+                        }, {
+                            label: 'รายการ',
+                            data: data.records,
+                            borderColor: '#00ff88',
+                            backgroundColor: 'transparent',
+                            tension: 0.4,
+                            pointBackgroundColor: '#00ff88',
+                            pointRadius: 4,
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#aaa' }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                ticks: { color: '#888' }
+                            },
+                            y: {
+                                position: 'left',
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                ticks: { color: '#888' }
+                            },
+                            y1: {
+                                position: 'right',
+                                grid: { display: false },
+                                ticks: { color: '#00ff88' }
+                            }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Daily chart error:', e);
+            }
+        }
+
+        async function fetchHourlyChart() {
+            try {
+                const res = await fetch('/api/dashboard/charts/hourly');
+                const data = await res.json();
+
+                const ctx = document.getElementById('hourlyChart').getContext('2d');
+
+                if (hourlyChart) {
+                    hourlyChart.destroy();
+                }
+
+                hourlyChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'น้ำหนัก (กก.)',
+                            data: data.weights,
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#888' }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                ticks: { color: '#888' }
+                            }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Hourly chart error:', e);
+            }
+        }
+
+        async function fetchStatusChart() {
+            try {
+                const res = await fetch('/api/dashboard/status-breakdown');
+                const data = await res.json();
+
+                const ctx = document.getElementById('statusChart').getContext('2d');
+
+                if (statusChart) {
+                    statusChart.destroy();
+                }
+
+                if (data.labels.length === 0) {
+                    data.labels = ['ไม่มีข้อมูล'];
+                    data.values = [1];
+                    data.colors = ['#444'];
+                }
+
+                statusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: data.colors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#aaa' }
+                            }
+                        }
+                    }
+                });
+            } catch (e) {
+                console.error('Status chart error:', e);
+            }
+        }
+
+        async function fetchTopFarmers() {
+            try {
+                const res = await fetch('/api/dashboard/top-farmers?limit=5&period=month');
+                const data = await res.json();
+
+                const list = document.getElementById('topFarmersList');
+
+                if (data.farmers.length === 0) {
+                    list.innerHTML = '<li style="text-align: center; color: #888; padding: 20px;">ไม่มีข้อมูล</li>';
+                    return;
+                }
+
+                list.innerHTML = data.farmers.map((f, i) => `
+                    <li class="farmer-item">
+                        <span class="farmer-rank">${i + 1}</span>
+                        <div class="farmer-info">
+                            <div class="farmer-name">${f.name}</div>
+                            <div class="farmer-records">${f.records} รายการ</div>
+                        </div>
+                        <div class="farmer-weight">${f.weight_kg.toLocaleString()} กก.</div>
+                    </li>
+                `).join('');
+            } catch (e) {
+                console.error('Top farmers error:', e);
+            }
+        }
+
+        // Thai month names for formatting
+        const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        function formatThaiDateTime(dateStr, timeStr) {
+            try {
+                // Handle different date formats
+                let day, month;
+
+                if (dateStr && dateStr.includes('/')) {
+                    // Format: DD/MM/YYYY
+                    const parts = dateStr.split('/');
+                    day = parseInt(parts[0]);
+                    month = parseInt(parts[1]) - 1;
+                } else if (dateStr && dateStr.includes('-')) {
+                    // Format: YYYY-MM-DD
+                    const parts = dateStr.split('-');
+                    day = parseInt(parts[2]);
+                    month = parseInt(parts[1]) - 1;
+                } else {
+                    return dateStr + ' ' + (timeStr || '');
+                }
+
+                const monthName = thaiMonths[month] || '';
+                const time = timeStr || '';
+
+                return `${day} ${monthName} ${time}`;
+            } catch (e) {
+                console.error('Date format error:', e);
+                return dateStr + ' ' + (timeStr || '');
+            }
+        }
+
+        async function fetchRecentRecords() {
+            try {
+                const res = await fetch('/api/dashboard/recent?limit=10');
+                const data = await res.json();
+
+                const tbody = document.getElementById('recentTableBody');
+
+                if (data.records.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #888;">ไม่มีรายการ</td></tr>';
+                    return;
+                }
+
+                const statusClass = {
+                    'completed': 'status-completed',
+                    'weighing': 'status-weighing',
+                    'printed': 'status-printed'
+                };
+
+                const statusText = {
+                    'completed': 'เสร็จสิ้น',
+                    'weighing': 'กำลังชั่ง',
+                    'printed': 'พิมพ์แล้ว',
+                    'pending': 'รอดำเนินการ'
+                };
+
+                tbody.innerHTML = data.records.map(r => `
+                    <tr>
+                        <td>${r.ticket_no}</td>
+                        <td>${r.plate}</td>
+                        <td>${r.farmer}</td>
+                        <td>${r.weight_kg.toLocaleString()}</td>
+                        <td><span class="status-badge ${statusClass[r.status] || ''}">${statusText[r.status] || r.status}</span></td>
+                        <td>${formatThaiDateTime(r.date, r.time)}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error('Recent records error:', e);
+            }
+        }
+
+        // Router function is defined below after Reports/Farmers functions
+
+        // =========================================
+        // REFRESH ALL DATA
+        // =========================================
+        function refreshData() {
+            fetchStats();
+            fetchDailyChart(7);
+            fetchHourlyChart();
+            fetchStatusChart();
+            fetchTopFarmers();
+            fetchRecentRecords();
+        }
+
+        // =========================================
+        // EVENT LISTENERS
+        // =========================================
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                fetchDailyChart(parseInt(this.dataset.days));
+            });
+        });
+
+        // Update export link with today's date
+        document.getElementById('exportBtn').href =
+            `/api/weighing/export/csv?date=${new Date().toISOString().split('T')[0]}`;
+
+        // =========================================
+        // REPORTS FUNCTIONS
+        // =========================================
+
+        // Set default date to today
+        document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('reportMonth').value = new Date().toISOString().slice(0, 7);
+
+        // Handle report type change
+        document.getElementById('reportType').addEventListener('change', function () {
+            const type = this.value;
+            document.getElementById('dateFilter').style.display = type === 'daily' ? 'block' : 'none';
+            document.getElementById('monthFilter').style.display = type === 'monthly' ? 'block' : 'none';
+        });
+
+        async function loadReport() {
+            const type = document.getElementById('reportType').value;
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '<tr><td colspan="8" class="loading"><div class="spinner"></div></td></tr>';
+
+            try {
+                let url = '/api/dashboard/recent?limit=100';
+                let exportUrl = '/api/weighing/export/csv';
+
+                if (type === 'daily') {
+                    const date = document.getElementById('reportDate').value;
+                    url = `/api/weighing/list?date=${date}`;
+                    exportUrl = `/api/weighing/export/csv?date=${date}`;
+                } else if (type === 'monthly') {
+                    const month = document.getElementById('reportMonth').value;
+                    const [year, mon] = month.split('-');
+                    url = `/api/weighing/list?year=${year}&month=${mon}`;
+                    exportUrl = `/api/weighing/export/csv?year=${year}&month=${mon}`;
+                }
+
+                document.getElementById('reportExportBtn').href = exportUrl;
+
+                const res = await fetch(url);
+
+                if (!res.ok) {
+                    throw new Error(`HTTP error: ${res.status}`);
+                }
+
+                const text = await res.text();
+                let data;
+
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    console.error('JSON parse error:', parseError, 'Response:', text.substring(0, 200));
+                    throw new Error('Invalid JSON response from server');
+                }
+
+                // Handle different response formats
+                let records = [];
+                if (Array.isArray(data)) {
+                    records = data;
+                } else if (data && Array.isArray(data.records)) {
+                    records = data.records;
+                } else if (data && typeof data === 'object') {
+                    // If it's an object with error
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    console.warn('Unexpected data format:', data);
+                    records = [];
+                }
+
+                // Calculate summary
+                let totalWeight = 0;
+                let totalMoney = 0;
+                records.forEach(r => {
+                    totalWeight += r.net_weight || r.weight_kg || 0;
+                    totalMoney += r.final_money || 0;
+                });
+
+                document.getElementById('reportRecords').textContent = records.length;
+                document.getElementById('reportWeight').textContent = totalWeight.toLocaleString();
+                document.getElementById('reportMoney').textContent = totalMoney.toLocaleString();
+
+                if (records.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #888; padding: 40px;">ไม่พบข้อมูล</td></tr>';
+                    return;
+                }
+
+                const statusClass = {
+                    'completed': 'status-completed',
+                    'weighing': 'status-weighing',
+                    'printed': 'status-printed'
+                };
+
+                const statusText = {
+                    'completed': 'เสร็จสิ้น',
+                    'weighing': 'กำลังชั่ง',
+                    'printed': 'พิมพ์แล้ว',
+                    'pending': 'รอดำเนินการ'
+                };
+
+                tbody.innerHTML = records.map(r => `
+                    <tr>
+                        <td>${r.ticket_no || '-'}</td>
+                        <td>${r.date || (r.created_at ? r.created_at.split('T')[0] : '-')}</td>
+                        <td>${r.plate || r.license_plate || '-'}</td>
+                        <td>${r.farmer || r.farmer_name || '-'}</td>
+                        <td>${(r.first_weight || 0).toLocaleString()}</td>
+                        <td>${(r.second_weight || 0).toLocaleString()}</td>
+                        <td style="color: #00ff88; font-weight: bold;">${(r.net_weight || r.weight_kg || 0).toLocaleString()}</td>
+                        <td><span class="status-badge ${statusClass[r.status] || ''}">${statusText[r.status] || r.status || '-'}</span></td>
+                    </tr>
+                `).join('');
+
+            } catch (e) {
+                console.error('Report error:', e);
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #ff6b6b;">เกิดข้อผิดพลาด: ' + e.message + '</td></tr>';
+            }
+        }
+
+        // =========================================
+        // FARMERS FUNCTIONS
+        // =========================================
+        async function loadFarmers() {
+            const tbody = document.getElementById('farmersTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr>';
+
+            try {
+                const res = await fetch('/api/farmers');
+                const farmers = await res.json();
+
+                // Update stats
+                document.getElementById('totalFarmers').textContent = farmers.length;
+
+                // Count unique vehicles
+                let vehicleCount = 0;
+                farmers.forEach(f => {
+                    if (f.license_plates) {
+                        vehicleCount += f.license_plates.split(',').length;
+                    }
+                });
+                document.getElementById('totalVehicles').textContent = vehicleCount;
+                document.getElementById('activeFarmers').textContent = '-'; // Would need more complex query
+
+                if (farmers.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #888; padding: 40px;">ไม่มีข้อมูลชาวไร่</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = farmers.map(f => `
+                    <tr>
+                        <td>${f.farmer_code || f.id}</td>
+                        <td>${f.name}</td>
+                        <td>${f.license_plates || '-'}</td>
+                        <td>${f.phone || '-'}</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>
+                            <button class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="editFarmer(${f.id})">✏️</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (e) {
+                console.error('Farmers error:', e);
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #ff6b6b;">เกิดข้อผิดพลาด</td></tr>';
+            }
+        }
+
+        function searchFarmers() {
+            const query = document.getElementById('farmerSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#farmersTableBody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        function showAddFarmerModal() {
+            alert('กรุณาเพิ่มชาวไร่ใหม่จากหน้าชั่งน้ำหนัก เมื่อสแกนทะเบียนรถใหม่');
+        }
+
+        function editFarmer(id) {
+            alert('ฟีเจอร์แก้ไขข้อมูลชาวไร่ กำลังพัฒนา...');
+        }
+
+        // =========================================
+        // ROUTER (Updated)
+        // =========================================
+        function router() {
+            const hash = window.location.hash || '#/';
+            const views = {
+                '#/': 'dashboardView',
+                '#/reports': 'reportsView',
+                '#/farmers': 'farmersView'
+            };
+
+            // Hide all views
+            document.querySelectorAll('#mainContent > div').forEach(v => v.style.display = 'none');
+
+            // Show current view
+            const viewId = views[hash] || 'dashboardView';
+            document.getElementById(viewId).style.display = 'block';
+
+            // Update nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === hash) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Load data based on view
+            if (hash === '#/' || hash === '') {
+                refreshData();
+            } else if (hash === '#/reports') {
+                // Reports view is loaded on demand
+            } else if (hash === '#/farmers') {
+                loadFarmers();
+            }
+        }
+
+        // =========================================
+        // AUTH FUNCTIONS
+        // =========================================
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/login';
+            } catch (e) {
+                console.error('Logout error:', e);
+                window.location.href = '/login';
+            }
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/auth/check');
+                const data = await res.json();
+                if (!data.authenticated) {
+                    window.location.href = '/login?next=/dashboard';
+                    return false;
+                }
+                if (data.username) {
+                    document.getElementById('usernameDisplay').textContent = data.username;
+                }
+                return true;
+            } catch (e) {
+                console.error('Auth check error:', e);
+                return true; // Allow if can't verify
+            }
+        }
+
+        // =========================================
+        // PRICE MANAGEMENT FUNCTIONS
+        // =========================================
+        let productsData = [];
+
+        async function showPriceModal() {
+            document.getElementById('priceModal').style.display = 'flex';
+            await loadProducts();
+        }
+
+        function closePriceModal() {
+            document.getElementById('priceModal').style.display = 'none';
+        }
+
+        async function loadProducts() {
+            const container = document.getElementById('pricesList');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const res = await fetch('/api/products');
+                const data = await res.json();
+                productsData = data.products || [];
+
+                if (productsData.length === 0) {
+                    container.innerHTML = '<p style="color: #888; text-align: center;">ไม่พบข้อมูลสินค้า</p>';
+                    return;
+                }
+
+                let html = '';
+                for (const product of productsData) {
+                    html += `
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding: 15px; background: rgba(102,126,234,0.1); border-radius: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; color: #fff; margin-bottom: 5px;">${product.name}</div>
+                                <div style="font-size: 12px; color: #888;">รหัส: ${product.product_code}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="number" 
+                                    id="price_${product.product_code}" 
+                                    value="${product.price_per_kg}" 
+                                    step="0.01" 
+                                    min="0"
+                                    style="width: 100px; padding: 10px; border-radius: 8px; border: 1px solid #667eea; background: #1a1a2e; color: #00ff88; font-size: 16px; font-weight: 600; text-align: right;">
+                                <span style="color: #888;">บาท/กก.</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Load products error:', e);
+                container.innerHTML = '<p style="color: #ff4b4b; text-align: center;">เกิดข้อผิดพลาดในการโหลดข้อมูล</p>';
+            }
+        }
+
+        async function savePrices() {
+            const prices = [];
+
+            for (const product of productsData) {
+                const input = document.getElementById(`price_${product.product_code}`);
+                if (input) {
+                    const newPrice = parseFloat(input.value) || 0;
+                    if (newPrice !== product.price_per_kg) {
+                        prices.push({
+                            product_code: product.product_code,
+                            price_per_kg: newPrice
+                        });
+                    }
+                }
+            }
+
+            if (prices.length === 0) {
+                alert('ไม่มีการเปลี่ยนแปลงราคา');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/products/prices', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prices })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    alert(`✅ ${data.message}`);
+                    closePriceModal();
+                    // Reload products in case user opens again
+                    productsData = [];
+                } else {
+                    alert('❌ เกิดข้อผิดพลาด: ' + (data.detail || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error('Save prices error:', e);
+                alert('❌ เกิดข้อผิดพลาดในการบันทึก');
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('priceModal')?.addEventListener('click', function (e) {
+            if (e.target === this) {
+                closePriceModal();
+            }
+        });
+
+        // =========================================
+        // INITIALIZE
+        // =========================================
+        window.addEventListener('hashchange', router);
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Check auth first
+            const isAuth = await checkAuth();
+            if (!isAuth) return;
+
+            router();
+            // Auto refresh every 30 seconds
+            setInterval(refreshData, 30000);
+        });
+    </script>
+</body>
+
+</html>

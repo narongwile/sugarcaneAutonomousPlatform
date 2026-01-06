@@ -1,0 +1,36 @@
+# docker-compose.yml (for local development)
+version: '3.8'
+
+services:
+  weighbridge-app:
+    build: ./app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - /dev/ttyUSB0:/dev/ttyUSB0  # Serial port mapping
+    devices:
+      - /dev/video0:/dev/video0     # Camera mapping
+    environment:
+      - DATABASE_PATH=/app/data/local.db
+      - CLOUD_API_URL=https://cloud.sugarcane.com/api
+    privileged: true
+    
+  cloud-sync:
+    build: ./sync-worker
+    depends_on:
+      - weighbridge-app
+    environment:
+      - LOCAL_DB=/app/data/local.db
+      - CLOUD_MYSQL_HOST=mysql-server
+      
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: sugarcane_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:

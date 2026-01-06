@@ -1,0 +1,198 @@
+BEGIN TRANSACTION;
+CREATE TABLE farmer_vehicles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    farmer_id INTEGER NOT NULL,
+    license_plate TEXT NOT NULL,
+    is_primary INTEGER DEFAULT 0,           -- 1 = ทะเบียนหลัก
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (farmer_id) REFERENCES farmers(id),
+    UNIQUE(farmer_id, license_plate)
+);
+INSERT INTO "farmer_vehicles" VALUES(1,1,'กท 2058',1,'2025-12-07 13:51:58');
+INSERT INTO "farmer_vehicles" VALUES(2,2,'ยบ',1,'2025-12-07 15:43:24');
+INSERT INTO "farmer_vehicles" VALUES(3,3,'กข-1234',1,'2025-12-07 17:27:27');
+INSERT INTO "farmer_vehicles" VALUES(4,4,'ววว123',1,'2025-12-07 18:27:50');
+INSERT INTO "farmer_vehicles" VALUES(5,5,'บท-5678',1,'2025-12-07 19:05:54');
+INSERT INTO "farmer_vehicles" VALUES(6,6,'ขก-9999',1,'2025-12-07 21:07:34');
+INSERT INTO "farmer_vehicles" VALUES(7,7,'5698',1,'2025-12-08 19:50:20');
+INSERT INTO "farmer_vehicles" VALUES(8,8,'1กว-8888',1,'2025-12-08 19:52:22');
+INSERT INTO "farmer_vehicles" VALUES(9,9,'111',1,'2025-12-09 15:58:03');
+INSERT INTO "farmer_vehicles" VALUES(10,10,'2กย9309',1,'2025-12-09 16:22:05');
+INSERT INTO "farmer_vehicles" VALUES(11,11,'5555',1,'2025-12-09 16:46:12');
+INSERT INTO "farmer_vehicles" VALUES(12,12,'87878',1,'2025-12-09 23:13:30');
+INSERT INTO "farmer_vehicles" VALUES(13,13,'2443434',1,'2025-12-10 00:56:36');
+INSERT INTO "farmer_vehicles" VALUES(14,14,'2กย9310',1,'2025-12-10 11:21:39');
+INSERT INTO "farmer_vehicles" VALUES(15,15,'HGF',1,'2025-12-10 13:52:08');
+INSERT INTO "farmer_vehicles" VALUES(16,16,'บน.1168',1,'2025-12-11 06:57:35');
+INSERT INTO "farmer_vehicles" VALUES(17,17,'มข.7812',1,'2025-12-11 08:43:28');
+INSERT INTO "farmer_vehicles" VALUES(18,18,'บม.8673',1,'2025-12-11 09:26:31');
+INSERT INTO "farmer_vehicles" VALUES(19,19,'1128',1,'2025-12-11 09:27:43');
+INSERT INTO "farmer_vehicles" VALUES(20,20,'83--5601',1,'2025-12-12 03:17:21');
+CREATE TABLE farmers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    farmer_code TEXT UNIQUE,                -- รหัสเกษตรกร (00, 01, 02, ...)
+    name TEXT NOT NULL,                     -- ชื่อ-นามสกุล
+    phone TEXT,                             -- เบอร์โทรศัพท์
+    line_id TEXT,                           -- LINE ID
+    address TEXT,                           -- ที่อยู่
+    
+    -- สามารถมีหลายทะเบียนรถ (เก็บเป็น JSON หรือตาราง farmer_vehicles)
+    license_plates TEXT,                    -- ทะเบียนรถ (comma-separated หรือ JSON)
+    
+    -- Timestamps
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    sync_timestamp DATETIME
+);
+INSERT INTO "farmers" VALUES(1,'01','ณรงค์กรณ์','09525652',NULL,NULL,'กท 2058','2025-12-07 13:51:58','2025-12-07 13:51:58',NULL);
+INSERT INTO "farmers" VALUES(2,NULL,'ยบบบบบ','56435',NULL,NULL,'ยบ','2025-12-07 15:43:24','2025-12-07 15:43:24','2025-12-07 15:43:24');
+INSERT INTO "farmers" VALUES(3,NULL,'asdfas','054678',NULL,NULL,'กข-1234','2025-12-07 17:27:27','2025-12-07 17:27:27','2025-12-07 17:27:27');
+INSERT INTO "farmers" VALUES(4,NULL,'ยนวบ','432456',NULL,NULL,'ววว123','2025-12-07 18:27:50','2025-12-07 18:27:50','2025-12-07 18:27:50');
+INSERT INTO "farmers" VALUES(5,NULL,'บททททท','5678910',NULL,NULL,'บท-5678','2025-12-07 19:05:54','2025-12-07 19:05:54','2025-12-07 19:05:54');
+INSERT INTO "farmers" VALUES(6,NULL,'9999','99999999',NULL,NULL,'ขก-9999','2025-12-07 21:07:34','2025-12-07 21:07:34','2025-12-07 21:07:34');
+INSERT INTO "farmers" VALUES(7,NULL,'wqerw','01654',NULL,NULL,'5698','2025-12-08 19:50:20','2025-12-08 19:50:20','2025-12-08 19:50:20');
+INSERT INTO "farmers" VALUES(8,NULL,'ยนวบ',NULL,NULL,NULL,'1กว-8888','2025-12-08 19:52:22','2025-12-08 19:52:22','2025-12-08 19:52:22');
+INSERT INTO "farmers" VALUES(9,NULL,'11','111111111111',NULL,NULL,'111','2025-12-09 15:58:03','2025-12-09 15:58:03','2025-12-09 15:58:03');
+INSERT INTO "farmers" VALUES(10,NULL,'อิศรา บัวนารถ','0818770280',NULL,NULL,'2กย9309','2025-12-09 16:22:05','2025-12-09 16:22:05','2025-12-09 16:22:05');
+INSERT INTO "farmers" VALUES(11,NULL,'อิศรา','081877',NULL,NULL,'5555','2025-12-09 16:46:12','2025-12-09 16:46:12','2025-12-09 16:46:12');
+INSERT INTO "farmers" VALUES(12,NULL,'8888','12346',NULL,NULL,'87878','2025-12-09 23:13:30','2025-12-09 23:13:30','2025-12-09 23:13:30');
+INSERT INTO "farmers" VALUES(13,NULL,'24533','5275272',NULL,NULL,'2443434','2025-12-10 00:56:36','2025-12-10 00:56:36','2025-12-10 00:56:36');
+INSERT INTO "farmers" VALUES(14,NULL,'test','00000000',NULL,NULL,'2กย9310','2025-12-10 11:21:39','2025-12-10 11:21:39','2025-12-10 11:21:39');
+INSERT INTO "farmers" VALUES(15,NULL,'saaa','0000000',NULL,NULL,'HGF','2025-12-10 13:52:08','2025-12-10 13:52:08','2025-12-10 13:52:08');
+INSERT INTO "farmers" VALUES(16,NULL,'-','-',NULL,NULL,'บน.1168','2025-12-11 06:57:35','2025-12-11 06:57:35','2025-12-11 13:57:35');
+INSERT INTO "farmers" VALUES(17,NULL,'-','-',NULL,NULL,'มข.7812','2025-12-11 08:43:28','2025-12-11 08:43:28','2025-12-11 15:43:28');
+INSERT INTO "farmers" VALUES(18,NULL,'-','-',NULL,NULL,'บม.8673','2025-12-11 09:26:31','2025-12-11 09:26:31','2025-12-11 16:26:31');
+INSERT INTO "farmers" VALUES(19,NULL,'-','-',NULL,NULL,'1128','2025-12-11 09:27:43','2025-12-11 09:27:43','2025-12-11 16:27:43');
+INSERT INTO "farmers" VALUES(20,NULL,'หมาย','-',NULL,NULL,'83--5601','2025-12-12 03:17:21','2025-12-12 03:17:21','2025-12-12 10:17:21');
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_code TEXT UNIQUE NOT NULL,      -- รหัสสินค้า (001, 002, ...)
+    name TEXT NOT NULL,                     -- ชื่อสินค้า (อ้อยสด, อ้อยไฟไหม้, ...)
+    price_per_kg REAL DEFAULT 0.0,          -- ราคาต่อกิโลกรัม
+    is_active INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO "products" VALUES(1,'001','อ้อยสด',0.8,1,'2025-12-07 13:51:57');
+INSERT INTO "products" VALUES(2,'002','อ้อยไฟไหม้',0.0,1,'2025-12-07 13:51:57');
+INSERT INTO "products" VALUES(3,'003','อ้อยยอดดำ',0.0,1,'2025-12-07 13:51:57');
+CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO "settings" VALUES('farm_name','อิศราฟาร์ม','2025-12-07 13:51:57');
+INSERT INTO "settings" VALUES('farm_tel','081-877-0280, 081-980-8164','2025-12-07 13:51:57');
+INSERT INTO "settings" VALUES('farm_address','ม.2 ต.หัวทะเล อ.บำเหน็จณรงค์ จ.ชัยภูมิ','2025-12-07 13:51:57');
+INSERT INTO "settings" VALUES('ticket_prefix','','2025-12-07 13:51:57');
+INSERT INTO "settings" VALUES('last_ticket_no','0','2025-12-07 13:51:57');
+INSERT INTO "settings" VALUES('last_ticket_date','20251212','2025-12-12 10:17:26');
+INSERT INTO "settings" VALUES('last_ticket_seq','2','2025-12-12 10:17:26');
+CREATE TABLE sync_queue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    record_uuid TEXT NOT NULL,
+    operation TEXT,                         -- insert, update
+    payload TEXT,                           -- JSON data
+    retry_count INTEGER DEFAULT 0,
+    status TEXT DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE weighing_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    record_uuid TEXT UNIQUE NOT NULL,
+    
+    -- ข้อมูลใบชั่ง
+    ticket_no TEXT,                        -- เลขที่ใบชั่ง (012942)
+    
+    -- ข้อมูลผู้ขาย/เกษตรกร
+    farmer_id INTEGER,
+    farmer_name TEXT,                      -- ชื่อเกษตรกร
+    seller_code TEXT,                      -- รหัสผู้ขาย (00)
+    license_plate TEXT NOT NULL,           -- ทะเบียนรถ (83-9542)
+    
+    -- ข้อมูลสินค้า
+    product_name TEXT DEFAULT 'อ้อยสด',    -- ประเภทสินค้า
+    product_code TEXT DEFAULT '001',       -- รหัสสินค้า
+    price_per_kg REAL DEFAULT 0.0,         -- ราคาต่อกิโลกรัม
+    
+    -- ข้อมูลน้ำหนัก
+    first_weight REAL,                      -- น้ำหนักครั้งที่ 1 (เข้า)
+    second_weight REAL,                     -- น้ำหนักครั้งที่ 2 (ออก)
+    net_weight REAL,                        -- น้ำหนักสุทธิ
+    first_weight_time DATETIME,             -- เวลาชั่งครั้งที่ 1
+    second_weight_time DATETIME,            -- เวลาชั่งครั้งที่ 2
+    
+    -- ส่วนหักน้ำหนัก
+    moisture_percent REAL DEFAULT 0.0,      -- ความชื้น (%)
+    deduct_moisture_pc REAL DEFAULT 0.0,    -- หักความชื้น (%)
+    deduct_moisture_kg REAL DEFAULT 0.0,    -- หักความชื้น (กก.)
+    deduct_impure REAL DEFAULT 0.0,         -- หักสิ่งสกปรก (กก.)
+    total_deduct_weight REAL DEFAULT 0.0,   -- รวมหักน้ำหนัก (กก.)
+    net_final_weight REAL DEFAULT 0.0,      -- น้ำหนักสุทธิหลังหัก (กก.)
+    
+    -- ข้อมูลโกดัง
+    warehouse_code TEXT DEFAULT '000000',   -- รหัสโกดัง
+    
+    -- การคำนวณเงิน
+    amount REAL DEFAULT 0.0,                -- จำนวนเงิน (บาท)
+    deduct_money REAL DEFAULT 0.0,          -- หักเงิน (บาท)
+    final_money REAL DEFAULT 0.0,           -- เงินสุทธิ (บาท)
+    
+    -- ภาพ
+    first_weight_image TEXT,                -- path รูปภาพครั้งที่ 1
+    second_weight_image TEXT,               -- path รูปภาพครั้งที่ 2
+    receipt_image TEXT,                     -- path รูปใบเสร็จ
+    
+    -- สถานะ
+    status TEXT DEFAULT 'pending',          -- pending, weighing, completed, printed
+    sync_status TEXT DEFAULT 'not_synced',  -- not_synced, syncing, synced, failed
+    sync_attempts INTEGER DEFAULT 0,
+    last_sync_attempt DATETIME,
+    
+    -- Timestamps
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    synced_at DATETIME
+);
+INSERT INTO "weighing_records" VALUES(118,'3eb893c2-27fc-4557-a8de-d1ea0cebf770','20251210044',1,'ณรงค์กรณ์',NULL,'กท','อ้อยสด','001',0.0,40.0,90.0,50.0,'2025-12-10 08:10:38','2025-12-10 08:24:08',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 01:10:38','2025-12-10 01:10:38',NULL);
+INSERT INTO "weighing_records" VALUES(119,'2681e5d6-2560-4f40-9a4c-328d9a93fa1d','20251210045',6,'9999',NULL,'ขก-9999','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-10 11:31:38','2025-12-10 11:31:46',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 04:31:38','2025-12-10 04:31:38',NULL);
+INSERT INTO "weighing_records" VALUES(120,'02433692-5a6b-460b-950f-7c8473a6d5f1','20251210046',8,'ยนวบ',NULL,'1กว-8888','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-10 13:21:04','2025-12-10 14:13:19',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 06:21:04','2025-12-10 06:21:04',NULL);
+INSERT INTO "weighing_records" VALUES(121,'e3642042-2df9-47ac-8de9-5b0314b81ed9','20251210047',3,'asdfas',NULL,'กข-1234','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-10 14:23:32','2025-12-10 14:23:39',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 07:23:32','2025-12-10 07:23:32',NULL);
+INSERT INTO "weighing_records" VALUES(122,'4eebf047-f3c0-4e65-bc2b-61974b02204d','20251210048',14,'test',NULL,'2กย9310','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-10 18:21:49','2025-12-10 18:21:58',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 11:21:49','2025-12-10 11:21:49',NULL);
+INSERT INTO "weighing_records" VALUES(123,'ce7f44d3-449a-4de8-af3b-13e7e7a3d1dc','20251210049',10,'อิศรา บัวนารถ',NULL,'2กย9309','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-10 18:23:29','2025-12-10 18:23:59',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 11:23:29','2025-12-10 11:23:29',NULL);
+INSERT INTO "weighing_records" VALUES(124,'7b5a12a4-d57c-4ad7-81a5-fc5b8fe512ec','20251210050',3,'asdfas',NULL,'1','อ้อยสด','001',0.0,0.0,10833.0,10833.0,'2025-12-10 18:23:44','2025-12-10 19:59:16',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 11:23:44','2025-12-10 11:23:44',NULL);
+INSERT INTO "weighing_records" VALUES(125,'f46018c4-8b73-464c-bc0a-48a314740285','20251210051',11,'อิศรา',NULL,'5555','อ้อยสด','001',0.0,0.0,6869.0,6869.0,'2025-12-10 18:25:10','2025-12-10 20:29:40',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 11:25:10','2025-12-10 11:25:10',NULL);
+INSERT INTO "weighing_records" VALUES(126,'de56a3b2-c466-4c46-a943-de17f34c1395','20251210052',1,'ณรงค์กรณ์',NULL,'5','อ้อยสด','001',0.0,23406.0,0.0,23406.0,'2025-12-10 20:01:08','2025-12-10 20:02:11',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:01:08','2025-12-10 13:01:08',NULL);
+INSERT INTO "weighing_records" VALUES(127,'8ed8107d-e004-4738-a668-4d5b975fd00f','20251210053',10,'อิศรา บัวนารถ',NULL,'2กย','อ้อยสด','001',0.0,15746.0,34867.0,19121.0,'2025-12-10 20:28:11','2025-12-10 20:31:49',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:28:11','2025-12-10 13:28:11',NULL);
+INSERT INTO "weighing_records" VALUES(128,'b1386fec-026e-42ce-b2a4-46f6ab1a1b32','20251210054',15,'saaa',NULL,'HGF','อ้อยสด','001',0.0,31908.0,0.0,31908.0,'2025-12-10 20:52:27','2025-12-11 10:29:25',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:52:27','2025-12-10 13:52:27',NULL);
+INSERT INTO "weighing_records" VALUES(129,'4afc3a0e-5ead-407a-b460-2407ab290b83','20251210055',5,'บททททท',NULL,'บท-5678','อ้อยสด','001',0.0,14971.0,24830.0,9859.0,'2025-12-10 20:53:13','2025-12-10 20:53:45',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:53:13','2025-12-10 13:53:13',NULL);
+INSERT INTO "weighing_records" VALUES(130,'669183fc-745c-47f8-9807-aa874fe220fb','20251210056',5,'บททททท',NULL,'บท-5678','อ้อยสด','001',0.0,24830.0,13383.0,11447.0,'2025-12-10 20:54:40','2025-12-11 00:28:13',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:54:40','2025-12-10 13:54:40',NULL);
+INSERT INTO "weighing_records" VALUES(131,'01e5e65f-2f3f-40cf-a621-eeeaba49327d','20251210057',8,'ยนวบ',NULL,'1กว-8888','อ้อยสด','001',0.0,24830.0,18224.0,6606.0,'2025-12-10 20:54:47','2025-12-10 20:56:54',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:54:47','2025-12-10 13:54:47',NULL);
+INSERT INTO "weighing_records" VALUES(132,'396c5a21-a504-4dcd-8423-ef202563a527','20251210058',6,'9999',NULL,'ขก-9999','อ้อยสด','001',0.0,24830.0,33163.0,8333.0,'2025-12-10 20:55:08','2025-12-10 20:56:03',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:55:08','2025-12-10 13:55:08',NULL);
+INSERT INTO "weighing_records" VALUES(133,'6ac53b19-4580-4af0-ac83-0e4c5d232904','20251210059',3,'asdfas',NULL,'กข-1234','อ้อยสด','001',0.0,33163.0,0.0,33163.0,'2025-12-10 20:55:19','2025-12-10 20:58:22',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 13:55:19','2025-12-10 13:55:19',NULL);
+INSERT INTO "weighing_records" VALUES(134,'25c45e3e-0bf7-4996-a317-4d627648de11','20251211001',1,'ณรงค์กรณ์',NULL,'5','อ้อยสด','001',0.0,0.0,9806.0,9806.0,'2025-12-11 00:44:30','2025-12-11 00:55:50',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 17:44:30','2025-12-10 17:44:30',NULL);
+INSERT INTO "weighing_records" VALUES(135,'615e025f-71a0-42a0-bb4a-64b2848385dd','20251211002',10,'อิศรา บัวนารถ',NULL,'2กย','อ้อยสด','001',0.0,0.0,23556.0,23556.0,'2025-12-11 01:03:39','2025-12-11 01:04:03',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 18:03:39','2025-12-10 18:03:39',NULL);
+INSERT INTO "weighing_records" VALUES(136,'2086a15f-6446-4a6b-aad1-2c276453d687','20251211003',11,'อิศรา',NULL,'555','อ้อยสด','001',0.0,14497.0,0.0,14497.0,'2025-12-11 01:43:40','2025-12-11 10:29:53',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 18:43:40','2025-12-10 18:43:40',NULL);
+INSERT INTO "weighing_records" VALUES(137,'f0accd45-dbe8-47ea-b598-f504088b77ad','20251211004',1,'ณรงค์กรณ์',NULL,'2','อ้อยสด','001',0.0,5366.0,19434.0,14068.0,'2025-12-11 01:44:53','2025-12-11 01:47:37',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 18:44:53','2025-12-10 18:44:53',NULL);
+INSERT INTO "weighing_records" VALUES(138,'bde61b0f-dd7a-412b-869c-da3719e5287e','20251211005',5,'บททททท',NULL,'บท-5678','อ้อยสด','001',0.0,19224.0,0.0,19224.0,'2025-12-11 01:57:03','2025-12-11 01:58:19',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-10 18:57:03','2025-12-10 18:57:03',NULL);
+INSERT INTO "weighing_records" VALUES(139,'eb032c20-893a-41b2-8f9b-85a87ecf621a','20251211006',6,'9999',NULL,'ขก-9999','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-11 13:55:55','2025-12-11 13:56:08',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 06:55:55','2025-12-11 06:55:55',NULL);
+INSERT INTO "weighing_records" VALUES(140,'d98f4793-cea9-4e6b-a708-228bd90ef524','20251211007',16,'-',NULL,'บน.1168','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-11 13:57:37','2025-12-11 13:57:40',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 06:57:37','2025-12-11 06:57:37',NULL);
+INSERT INTO "weighing_records" VALUES(141,'bf3bffa1-efb7-4eb3-9230-166714ca995f','20251211008',16,'-',NULL,'บน.1168','อ้อยสด','001',0.0,0.0,0.0,0.0,'2025-12-11 13:58:13','2025-12-11 13:58:20',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 06:58:13','2025-12-11 06:58:13',NULL);
+INSERT INTO "weighing_records" VALUES(142,'fdc8116b-598e-4ac0-b031-90301b52c234','20251211009',17,'-',NULL,'มข.7812','อ้อยสด','001',0.0,3320.0,1710.0,1610.0,'2025-12-11 15:43:49','2025-12-11 15:49:39',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 08:43:49','2025-12-11 08:43:49',NULL);
+INSERT INTO "weighing_records" VALUES(143,'f0d5da74-f82e-4fdb-be2d-daea9abf5c7a','20251211010',18,'-',NULL,'บม.8673','อ้อยสด','001',0.0,60.0,0.0,60.0,'2025-12-11 16:26:36','2025-12-11 16:26:46',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 09:26:36','2025-12-11 09:26:36',NULL);
+INSERT INTO "weighing_records" VALUES(144,'56e3f3b6-2064-41e5-88eb-ff5ff0a0ddb9','20251211011',19,'-',NULL,'1128','อ้อยสด','001',0.0,60.0,60.0,0.0,'2025-12-11 16:27:45','2025-12-11 16:27:48',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 09:27:45','2025-12-11 09:27:45',NULL);
+INSERT INTO "weighing_records" VALUES(145,'d63aa6ee-e9f3-458c-9adb-eef6acfe5eab','20251211012',3,'asdfas',NULL,'1234','อ้อยสด','001',0.0,110.0,0.0,110.0,'2025-12-11 16:31:55','2025-12-11 16:32:22',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 09:31:55','2025-12-11 09:31:55',NULL);
+INSERT INTO "weighing_records" VALUES(146,'d0a57ee1-3f2d-4203-87c3-7a39139fd985','20251211013',16,'-',NULL,'บน.1168','อ้อยสด','001',0.0,3400.0,1570.0,1830.0,'2025-12-11 16:36:20','2025-12-11 16:42:55',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-11 09:36:20','2025-12-11 09:36:20',NULL);
+INSERT INTO "weighing_records" VALUES(147,'8e2d1a51-60ca-46c3-b8cb-615acf5d4164','20251212001',17,'-',NULL,'มข.7812','อ้อยสด','001',0.0,3210.0,1710.0,1500.0,'2025-12-12 09:38:22','2025-12-12 09:45:51',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-12 02:38:22','2025-12-12 02:38:22',NULL);
+INSERT INTO "weighing_records" VALUES(148,'716dfd7e-34aa-47ab-9ba7-cf408093d73c','20251212002',20,'หมาย',NULL,'83--5601','อ้อยสด','001',0.0,4740.0,17890.0,13150.0,'2025-12-12 10:17:26','2025-12-12 11:52:21',0.0,0.0,0.0,0.0,0.0,0.0,'000000',0.0,0.0,0.0,NULL,NULL,NULL,'completed','not_synced',0,NULL,'2025-12-12 03:17:26','2025-12-12 03:17:26',NULL);
+CREATE INDEX idx_weighing_license ON weighing_records(license_plate);
+CREATE INDEX idx_weighing_ticket ON weighing_records(ticket_no);
+CREATE INDEX idx_weighing_status ON weighing_records(status);
+CREATE INDEX idx_weighing_created ON weighing_records(created_at);
+CREATE INDEX idx_farmers_code ON farmers(farmer_code);
+CREATE INDEX idx_farmer_vehicles_plate ON farmer_vehicles(license_plate);
+DELETE FROM "sqlite_sequence";
+INSERT INTO "sqlite_sequence" VALUES('products',3);
+INSERT INTO "sqlite_sequence" VALUES('farmers',20);
+INSERT INTO "sqlite_sequence" VALUES('farmer_vehicles',20);
+INSERT INTO "sqlite_sequence" VALUES('weighing_records',148);
+COMMIT;
